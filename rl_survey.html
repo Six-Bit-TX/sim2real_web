@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Survey of Sim-to-Real Methods in RL: Progress, Prospects and Challenges with Foundation Models</title>
+    <link rel="stylesheet" href="paper-common.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    </script>
+</head>
+<body>
+    <div class="paper-shell">
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> 返回主页</a>
+
+        <section class="hero">
+            <div class="hero-kicker"><i class="fas fa-map"></i> 方法地图页</div>
+            <h1 class="hero-title">A Survey of Sim-to-Real Methods in RL</h1>
+            <p class="hero-subtitle">
+                这篇不是“一个新方法”，而是一张问题地图。它最有价值的地方在于把 sim-to-real 统一拆成 `State / Action / Transition / Reward`
+                四个环节，让你能更清楚地判断 gap 究竟卡在哪。
+            </p>
+            <div class="tag-row">
+                <span class="tag"><i class="fas fa-book"></i> Survey</span>
+                <span class="tag"><i class="fas fa-dice"></i> Reinforcement Learning</span>
+                <span class="tag"><i class="fas fa-diagram-project"></i> S / A / T / R</span>
+                <span class="tag"><i class="fas fa-sparkles"></i> Foundation Models</span>
+            </div>
+            <div class="takeaway">
+                一句话 takeaway：sim-to-real 不是一个单点技巧，而是对 `State`、`Action`、`Transition`、`Reward` 四个环节逐步对齐的系统工程。
+            </div>
+            <div class="quick-grid">
+                <div class="quick-card">
+                    <div class="quick-label">它解决什么</div>
+                    <div class="quick-value">帮助研究者把“gap 很大”这句泛话，拆成可分析、可对治的具体位置。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">核心贡献</div>
+                    <div class="quick-value">提供一个围绕 MDP 元素的 taxonomy，而不是只按方法名堆论文。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">最有用的地方</div>
+                    <div class="quick-value">把经典方法与 foundation-model-enhanced 路线放进同一张图里比较。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">对讨论的意义</div>
+                    <div class="quick-value">它能帮助你们把“感知-认知-交互”的讨论映射到 RL 形式化框架里。</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="page-grid">
+            <aside class="toc">
+                <h2>页面导航</h2>
+                <a href="#problem">1. 这篇综述在解决什么</a>
+                <a href="#overview">2. 问题地图怎么画</a>
+                <a href="#mechanisms">3. 最值得看懂的分类逻辑</a>
+                <a href="#results">4. 这篇综述真正给了什么</a>
+                <a href="#implications">5. 对 sim-to-real 讨论的意义</a>
+                <div class="source-link">
+                    <a href="#source">查看原论文与延伸阅读</a>
+                </div>
+            </aside>
+
+            <main class="content">
+                <section id="problem" class="section-card">
+                    <h2 class="section-title"><span class="section-index">1</span> 这篇综述在解决什么</h2>
+                    <p class="lead">
+                        很多时候我们说 sim-to-real 难，但“难”到底难在观测、动力学、动作执行还是奖励定义，并不总是被说清楚。
+                        这篇综述的价值，就是把这种模糊感拆成结构化问题。
+                    </p>
+                    <p>
+                        对强化学习来说，策略和环境之间的关系本来就可以用 MDP 来描述。因此作者顺理成章地提出：sim-to-real 的 gap 也应该被分解到
+                        `State / Action / Transition / Reward` 这四个组成部分里。这样每一类方法就都有了自己的位置。
+                    </p>
+                </section>
+
+                <section id="overview" class="section-card">
+                    <h2 class="section-title"><span class="section-index">2</span> 问题地图怎么画</h2>
+                    <div class="two-col">
+                        <div class="figure-panel">
+                            <h3>S / A / T / R taxonomy（重绘）</h3>
+                            <div class="mt-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm relative">
+                                <!-- Title -->
+                                <div class="text-center font-black text-slate-800 text-lg mb-6 border-b pb-2">Sim-to-Real Gap 分解图</div>
+                                
+                                <div class="grid grid-cols-2 gap-4">
+                                    <!-- State -->
+                                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 hover:shadow-md transition-shadow">
+                                        <div class="flex items-center text-blue-700 font-bold mb-2">
+                                            <i class="fas fa-eye mr-2"></i> State (观测与表征失配)
+                                        </div>
+                                        <ul class="text-xs text-slate-600 space-y-1.5 pl-5 list-disc">
+                                            <li>Domain Randomization</li>
+                                            <li>Domain Adaptation</li>
+                                            <li>Representation Learning</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <!-- Transition -->
+                                    <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-3 hover:shadow-md transition-shadow">
+                                        <div class="flex items-center text-indigo-700 font-bold mb-2">
+                                            <i class="fas fa-project-diagram mr-2"></i> Transition (动力学失配)
+                                        </div>
+                                        <ul class="text-xs text-slate-600 space-y-1.5 pl-5 list-disc">
+                                            <li>System Identification</li>
+                                            <li>Residual Physics</li>
+                                            <li>Online Adaptation</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <!-- Action -->
+                                    <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 hover:shadow-md transition-shadow">
+                                        <div class="flex items-center text-emerald-700 font-bold mb-2">
+                                            <i class="fas fa-robot mr-2"></i> Action (执行与控制失配)
+                                        </div>
+                                        <ul class="text-xs text-slate-600 space-y-1.5 pl-5 list-disc">
+                                            <li>Control Calibration</li>
+                                            <li>Delay Compensation</li>
+                                            <li>Action Mapping</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <!-- Reward -->
+                                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 hover:shadow-md transition-shadow">
+                                        <div class="flex items-center text-amber-700 font-bold mb-2">
+                                            <i class="fas fa-trophy mr-2"></i> Reward (目标定义失配)
+                                        </div>
+                                        <ul class="text-xs text-slate-600 space-y-1.5 pl-5 list-disc">
+                                            <li>Reward Restructuring</li>
+                                            <li>Formal Evaluation</li>
+                                            <li>Task Alignment</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                
+                                <!-- Center connecting overlay -->
+                                <div class="absolute left-1/2 top-[60%] -translate-x-1/2 -translate-y-1/2 w-12 h-12 bg-white rounded-full border-4 border-slate-100 flex items-center justify-center text-slate-400 text-xl shadow-inner z-10">
+                                    <i class="fas fa-link"></i>
+                                </div>
+                            </div>
+                            <p class="caption mt-4">这张图就是这篇综述最该带走的东西：不要把 sim-to-real 视作一个黑盒，而要问 gap 到底落在哪个 MDP 元素上。</p>
+                        </div>
+                        <div class="mini-card">
+                            <h3>怎么把它和“感知-认知-交互”对上</h3>
+                            <ul>
+                                <li>`State` 更接近感知层：你到底看见了什么；</li>
+                                <li>`Transition` 更接近认知层：世界会怎么随动作演化；</li>
+                                <li>`Action` 和部分 `Reward` 更接近交互层：你怎么做、为什么这样做。</li>
+                            </ul>
+                            <div class="callout">
+                                所以这篇综述非常适合拿来给你们组的讨论“加一层形式化骨架”。
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="mechanisms" class="section-card">
+                    <h2 class="section-title"><span class="section-index">3</span> 最值得看懂的分类逻辑</h2>
+                    <div class="card-grid">
+                        <article class="mini-card">
+                            <h3>逻辑一：经典方法主要在“对齐”</h3>
+                            <p>
+                                比如 `domain randomization`、`domain adaptation`、`system identification`、`online adaptation`，
+                                本质上都是在让仿真和现实在某个环节上更接近。
+                            </p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>逻辑二：基础模型主要在“补先验”</h3>
+                            <p>
+                                foundation models 带来的不是替代所有经典方法，而是更强的跨场景表征、世界知识和高层决策能力，从而提升少样本迁移和泛化。
+                            </p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>逻辑三：不同任务卡的环节不同</h3>
+                            <p>
+                                操作任务常常卡在状态和接触动力学；导航任务常卡在观测和时空规划；安全任务则经常连奖励和评测都和现实脱节。
+                            </p>
+                        </article>
+                    </div>
+                    <div class="compare-grid" style="margin-top:16px;">
+                        <div class="compare-card">
+                            <h3>经典路线</h3>
+                            <p>缩小差距，强调校准、随机化、适配与识别。</p>
+                        </div>
+                        <div class="compare-card">
+                            <h3>基础模型路线</h3>
+                            <p>增强泛化，强调大规模先验、世界知识和跨模态能力。</p>
+                        </div>
+                        <div class="compare-card">
+                            <h3>更现实的判断</h3>
+                            <p>真正有效的系统通常是二者混合，而不是只押单一路线。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="results" class="section-card">
+                    <h2 class="section-title"><span class="section-index">4</span> 这篇综述真正给了什么</h2>
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-value">4</div>
+                            <div class="metric-label">核心拆解维度</div>
+                            <div class="metric-note">State / Action / Transition / Reward。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">2</div>
+                            <div class="metric-label">大路线</div>
+                            <div class="metric-note">经典对齐方法与 foundation-model-enhanced 方法。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">Map</div>
+                            <div class="metric-label">它更像地图</div>
+                            <div class="metric-note">不是给单个 SOTA，而是提供定位问题的框架。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">Eval</div>
+                            <div class="metric-label">强调评测</div>
+                            <div class="metric-note">不仅讲方法，也讨论 benchmark 与 formal evaluation。</div>
+                        </div>
+                    </div>
+                    <p>
+                        这篇综述真正的价值不是给出哪个方法最好，而是帮助你判断：你现在做的问题，究竟更像“状态失配”还是“动力学失配”，
+                        该优先补数据、补渲染、补动力学还是补在线适配。
+                    </p>
+                    <details>
+                        <summary>为什么这篇对组会特别有用</summary>
+                        <p>
+                            因为它能避免大家在讨论时只围绕热词打转。你们完全可以用这篇综述的框架来重新整理“世界模型”“具身智能”“数字孪生”等词分别解决的是哪一类问题。
+                        </p>
+                    </details>
+                </section>
+
+                <section id="implications" class="section-card">
+                    <h2 class="section-title"><span class="section-index">5</span> 这篇综述对 sim-to-real / 三航方向意味着什么</h2>
+                    <p>
+                        如果把你们当前主题放进这张地图里，一个很自然的判断是：
+                        `3DGS` 和高保真重构主要先解决 `State` 层的问题，但要真正走向世界模型和闭环交互，就必须进一步碰 `Transition` 和 `Action`。
+                    </p>
+                    <div class="insight-box" style="margin:16px 0;">
+                        <h3>对三航讨论的直接转译</h3>
+                        <p>
+                            航空方向可能先卡在第一视角表征与导航泛化，航海方向可能更卡在时空动力学和安全约束，航天方向则更可能卡在极端感知条件与接触动力学。
+                            这意味着“三航”不是一个统一问题，而是同一框架下的不同 gap 组合。
+                        </p>
+                    </div>
+                    <details>
+                        <summary>这篇综述的边界是什么</summary>
+                        <p>
+                            综述能给你方法地图，但不会替你做任务选择。真正落地时，仍要回到具体场景去判断最痛的那一层 gap 是什么。
+                        </p>
+                    </details>
+                </section>
+
+                <section id="source" class="section-card">
+                    <h2 class="section-title"><span class="section-index">6</span> 原论文与延伸阅读</h2>
+                    <p>阅读建议：先看作者的 taxonomy，再看经典方法小结，最后关注 foundation models 和开放挑战部分。</p>
+                    <a class="footer-link" href="https://arxiv.org/abs/2502.13187" target="_blank">
+                        <i class="fas fa-external-link-alt"></i>
+                        打开原论文页面
+                    </a>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

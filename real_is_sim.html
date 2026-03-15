@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-is-Sim: Bridging the Sim-to-Real Gap with a Dynamic Digital Twin</title>
+    <link rel="stylesheet" href="paper-common.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    </script>
+</head>
+<body>
+    <div class="paper-shell">
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> 返回主页</a>
+
+        <section class="hero">
+            <div class="hero-kicker"><i class="fas fa-arrows-rotate"></i> 新范式：从 Sim-to-Real 到 Real-is-Sim</div>
+            <h1 class="hero-title">Real-is-Sim: Bridging the Sim-to-Real Gap with a Dynamic Digital Twin</h1>
+            <p class="hero-subtitle">
+                这篇论文最重要的不是又提出了一个更强的策略网络，而是改变了“策略如何接触现实”的方式：
+                策略永远控制仿真体，真实机器人只是跟随仿真体的关节状态。
+            </p>
+            <div class="tag-row">
+                <span class="tag"><i class="fas fa-clone"></i> Dynamic Digital Twin</span>
+                <span class="tag"><i class="fas fa-gauge"></i> 60Hz Sync</span>
+                <span class="tag"><i class="fas fa-link"></i> Follower Architecture</span>
+                <span class="tag"><i class="fas fa-chart-line"></i> Policy Evaluation</span>
+            </div>
+            <div class="takeaway">
+                一句话 takeaway：这篇工作真正跨越 sim-to-real 的方式，不是让策略学会适应现实，而是让一个可实时纠偏的数字孪生替策略跨过现实。
+            </div>
+            <div class="quick-grid">
+                <div class="quick-card">
+                    <div class="quick-label">它解决什么</div>
+                    <div class="quick-value">策略部署时输入分布变化大、真实执行难预测的问题。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">核心设计</div>
+                    <div class="quick-value">动态数字孪生持续同步现实，策略始终作用于孪生体。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">最强证据</div>
+                    <div class="quick-value">PushT 任务中，虚拟评测和真实评测高度相关，并支持数据增广。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">对讨论的意义</div>
+                    <div class="quick-value">把 sim-to-real 问题重写为“数字孪生是否能同步现实”。</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="page-grid">
+            <aside class="toc">
+                <h2>页面导航</h2>
+                <a href="#problem">1. 这篇论文要解决什么</a>
+                <a href="#overview">2. 核心思路与系统总览</a>
+                <a href="#mechanisms">3. 最值得看懂的机制</a>
+                <a href="#results">4. 实验结果说明了什么</a>
+                <a href="#implications">5. 对 sim-to-real 的意义</a>
+                <div class="source-link">
+                    <a href="#source">查看原论文与项目链接</a>
+                </div>
+            </aside>
+
+            <main class="content">
+                <section id="problem" class="section-card">
+                    <h2 class="section-title"><span class="section-index">1</span> 这篇论文要解决什么</h2>
+                    <p class="lead">
+                        传统 sim-to-real 最大的难点之一是：训练时策略看到的是模拟器状态，部署时看到的却是现实世界，而且这个现实世界总会和模拟器不一样。
+                        只要输入分布和执行结果一变，策略就可能失效。
+                    </p>
+                    <p>
+                        Real-is-Sim 的切入点很直接：既然让策略适应现实很难，那不如让现实持续被拉回仿真。也就是说，
+                        系统不再把“仿真”和“现实”看成前后两个阶段，而是让数字孪生始终在线、始终在场。
+                    </p>
+                    <ul>
+                        <li>传统路径：先在仿真训练，再把策略扔到现实里接受考验。</li>
+                        <li>Real-is-Sim：训练、评测、部署都围绕同一个持续同步的孪生体展开。</li>
+                        <li>核心问题因此变成：数字孪生能否足够快、足够稳地跟上现实。</li>
+                    </ul>
+                </section>
+
+                <section id="overview" class="section-card">
+                    <h2 class="section-title"><span class="section-index">2</span> 核心思路与系统总览</h2>
+                    <div class="two-col">
+                        <div class="figure-panel">
+                            <h3>Real-is-Sim 信息流（重绘）</h3>
+                            <div class="mt-4 p-5 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                                <div class="flex items-center justify-between relative">
+                                    <!-- Real World Block -->
+                                    <div class="flex flex-col items-center z-10 w-1/3">
+                                        <div class="w-16 h-16 rounded-2xl bg-emerald-100 flex items-center justify-center text-emerald-600 text-3xl shadow-sm mb-3">
+                                            <i class="fas fa-globe-americas"></i>
+                                        </div>
+                                        <div class="font-bold text-slate-800">真实世界</div>
+                                        <div class="text-xs text-slate-500 mt-1 text-center">真实交互反馈</div>
+                                    </div>
+                                    
+                                    <!-- Center Arrows -->
+                                    <div class="flex flex-col justify-center items-center absolute left-1/3 right-1/3 top-1/2 -translate-y-1/2">
+                                        <div class="flex items-center text-blue-500 text-sm font-bold mb-6 w-full">
+                                            <div class="h-0.5 bg-blue-400 flex-1"></div>
+                                            <i class="fas fa-chevron-right mx-1"></i>
+                                            <span class="px-2 whitespace-nowrap">RGB 更新 (60Hz)</span>
+                                        </div>
+                                        <div class="flex items-center text-emerald-500 text-sm font-bold w-full flex-row-reverse">
+                                            <div class="h-0.5 bg-emerald-400 flex-1"></div>
+                                            <i class="fas fa-chevron-left mx-1"></i>
+                                            <span class="px-2 whitespace-nowrap">关节追踪指令</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Digital Twin Block -->
+                                    <div class="flex flex-col items-center z-10 w-1/3 bg-blue-50 p-4 rounded-xl border border-blue-100">
+                                        <div class="w-16 h-16 rounded-2xl bg-blue-500 text-white flex items-center justify-center text-3xl shadow-md mb-3 relative">
+                                            <i class="fas fa-clone"></i>
+                                            <div class="absolute -top-2 -right-2 bg-pink-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md animate-pulse">Twin</div>
+                                        </div>
+                                        <div class="font-bold text-blue-900">动态数字孪生</div>
+                                        
+                                        <!-- Policy Mini Block -->
+                                        <div class="mt-3 bg-white w-full rounded-lg p-2 border border-blue-200 text-center shadow-sm">
+                                            <div class="text-indigo-600 text-xs font-bold mb-1"><i class="fas fa-brain mr-1"></i>策略网络</div>
+                                            <div class="text-[10px] text-slate-500">直接控制仿真机器人</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="caption mt-4">与经典 pipeline 最大的不同是：策略不直接对真实机器人发号施令，而是只控制仿真机器人。</p>
+                        </div>
+                        <div class="mini-card">
+                            <h3>怎么看原论文的图</h3>
+                            <p>
+                                先看原论文 Figure 1 的信息流总览，再看 Embodied Gaussians 的纠偏示意。前者说明系统范式，
+                                后者说明“为什么这个孪生体能跟上现实”。
+                            </p>
+                            <div class="callout">
+                                可以把这篇论文理解为“让仿真不再离线存在，而是变成真实部署时的主世界”。
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="mechanisms" class="section-card">
+                    <h2 class="section-title"><span class="section-index">3</span> 最值得看懂的 3 个关键机制</h2>
+                    <div class="card-grid">
+                        <article class="mini-card">
+                            <h3>机制一：Embodied Gaussians 作为孪生底座</h3>
+                            <p>
+                                这个数字孪生不是简单的几何模型，而是由视觉高斯和物理粒子/刚体共同构成。它既能渲染，也能表达物理状态，
+                                因此足以成为策略训练与执行的统一接口。
+                            </p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>机制二：60Hz 的实时纠偏</h3>
+                            <p>
+                                系统持续用真实 RGB 图像修正孪生状态。只要孪生体能维持和现实足够接近，策略看到的输入分布在训练和部署时就不会发生剧烈跳变。
+                            </p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>机制三：Follower 架构</h3>
+                            <p>
+                                策略永远作用在仿真机器人上，真实机器人只追踪仿真机器人的关节状态。这种设计等于在现实和策略之间插入一层“可纠偏的缓冲层”。
+                            </p>
+                        </article>
+                    </div>
+                    <div class="compare-grid" style="margin-top:16px;">
+                        <div class="compare-card">
+                            <h3>Real-only</h3>
+                            <p>直接在现实中收数据与验证，成本高、风险高、并行性差。</p>
+                        </div>
+                        <div class="compare-card">
+                            <h3>Classic Sim-to-Real</h3>
+                            <p>训练在仿真，部署在现实，中间需要艰难过桥。</p>
+                        </div>
+                        <div class="compare-card">
+                            <h3>Real-is-Sim</h3>
+                            <p>现实执行时也仍旧通过孪生体，让过桥责任从策略转移到孪生同步。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="results" class="section-card">
+                    <h2 class="section-title"><span class="section-index">4</span> 实验结果说明了什么</h2>
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-value">60Hz</div>
+                            <div class="metric-label">孪生同步频率</div>
+                            <div class="metric-note">这决定它能不能作为真实部署时的在线中间层。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">PushT</div>
+                            <div class="metric-label">验证任务</div>
+                            <div class="metric-note">使用长程操作任务来考察虚实一致性，而不是短动作片段。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">Correlated</div>
+                            <div class="metric-label">虚实评测一致</div>
+                            <div class="metric-note">仿真中的表现和真实中的表现具有明显相关性。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">Augment</div>
+                            <div class="metric-label">支持数据增广</div>
+                            <div class="metric-note">真实轨迹可以和虚拟 rollout 结合，提高训练灵活性。</div>
+                        </div>
+                    </div>
+                    <p>
+                        这篇论文展示的不只是“真机能跑”，而是整个策略生命周期都被改写了：数据收集时孪生在场，训练时孪生在场，部署时孪生也在场。
+                        这意味着仿真终于不再只是训练前的工具，而是部署中的运行时系统。
+                    </p>
+                    <details>
+                        <summary>为什么“虚拟评测和真实评测相关”很重要</summary>
+                        <p>
+                            如果一个系统能在虚拟环境里可靠预测真实部署效果，那么它就不仅能训练策略，还能成为评测和选择策略的安全前置筛选器。
+                        </p>
+                    </details>
+                </section>
+
+                <section id="implications" class="section-card">
+                    <h2 class="section-title"><span class="section-index">5</span> 这篇论文对 sim-to-real / 三航方向意味着什么</h2>
+                    <p>
+                        对你们的主题来说，这篇论文非常关键，因为它直接给出了一个更“闭环”的答案：
+                        bridging sim-to-real 不一定只能靠更强的策略，也可以靠一个足够可信、足够实时的动态数字孪生。
+                    </p>
+                    <div class="insight-box" style="margin:16px 0;">
+                        <h3>对三航最直接的启发</h3>
+                        <p>
+                            机坪、舰船甲板、在轨服务等场景都高度依赖在线状态一致性。如果未来能构建实时更新的数字孪生，
+                            那么训练、评测、部署可以被统一到一个持续演化的“虚拟镜像世界”里。
+                        </p>
+                    </div>
+                    <details>
+                        <summary>它最适合放在你们三层框架的哪一层</summary>
+                        <p>
+                            这篇最适合放在“交互层”，因为它讨论的是策略和世界如何通过数字孪生真正闭环，而不只是如何做更好的表示或更好的预测。
+                        </p>
+                    </details>
+                    <details>
+                        <summary>它的边界在哪里</summary>
+                        <p>
+                            前提是你已经有一个能稳定同步现实的孪生系统。如果孪生体本身跟不上现实，那么整个架构的优势就会迅速削弱。
+                        </p>
+                    </details>
+                </section>
+
+                <section id="source" class="section-card">
+                    <h2 class="section-title"><span class="section-index">6</span> 原论文与延伸阅读</h2>
+                    <p>推荐阅读顺序：先看总览图，再理解 follower 架构，最后回头看 PushT 实验中的虚拟评测与数据增广结果。</p>
+                    <a class="footer-link" href="https://arxiv.org/html/2504.03597v2" target="_blank">
+                        <i class="fas fa-external-link-alt"></i>
+                        打开原论文页面
+                    </a>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

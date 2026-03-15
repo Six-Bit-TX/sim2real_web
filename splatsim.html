@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SplatSim: Zero-Shot Sim2Real Transfer of RGB Manipulation Policies Using Gaussian Splatting</title>
+    <link rel="stylesheet" href="paper-common.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    </script>
+</head>
+<body>
+    <div class="paper-shell">
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> 返回主页</a>
+
+        <section class="hero">
+            <div class="hero-kicker"><i class="fas fa-robot"></i> RGB Manipulation 代表案例</div>
+            <h1 class="hero-title">SplatSim: Zero-Shot Sim2Real Transfer of RGB Manipulation Policies Using Gaussian Splatting</h1>
+            <p class="hero-subtitle">
+                这篇论文最适合用来回答一个问题：如果物理还保留在传统模拟器里，而视觉渲染层换成高保真的 `3DGS`，仅依靠 RGB 图像训练的操作策略，
+                能不能在现实里直接工作？
+            </p>
+            <div class="tag-row">
+                <span class="tag"><i class="fas fa-hand-paper"></i> Manipulation</span>
+                <span class="tag"><i class="fas fa-camera"></i> RGB-only</span>
+                <span class="tag"><i class="fas fa-cubes"></i> 3DGS Renderer</span>
+                <span class="tag"><i class="fas fa-wave-square"></i> Diffusion Policy</span>
+            </div>
+            <div class="takeaway">
+                一句话 takeaway：SplatSim 证明了“物理在模拟器，视觉换成 3DGS”是一条非常实用的过桥方案，尤其适合 RGB-only 的 sim-to-real 操作任务。
+            </div>
+            <div class="quick-grid">
+                <div class="quick-card">
+                    <div class="quick-label">它解决什么</div>
+                    <div class="quick-value">RGB manipulation 中最难跨越的视觉 domain gap。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">核心结构</div>
+                    <div class="quick-value">PyBullet 等物理后端 + simulator-aligned 3DGS 渲染层。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">最强证据</div>
+                    <div class="quick-value">4 个真实任务，纯合成数据训练后零样本部署平均成功率 86.25%。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">对讨论的意义</div>
+                    <div class="quick-value">它把 `3DGS` 明确放进了策略学习的数据生成链路。</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="page-grid">
+            <aside class="toc">
+                <h2>页面导航</h2>
+                <a href="#problem">1. 这篇论文要解决什么</a>
+                <a href="#overview">2. 核心思路与系统总览</a>
+                <a href="#mechanisms">3. 最值得看懂的机制</a>
+                <a href="#results">4. 实验结果说明了什么</a>
+                <a href="#implications">5. 对 sim-to-real 的意义</a>
+                <div class="source-link">
+                    <a href="#source">查看原论文与项目链接</a>
+                </div>
+            </aside>
+
+            <main class="content">
+                <section id="problem" class="section-card">
+                    <h2 class="section-title"><span class="section-index">1</span> 这篇论文要解决什么</h2>
+                    <p class="lead">
+                        在机器人操作里，视觉 sim-to-real 通常比动力学 sim-to-real 更难。因为 RGB 图像包含颜色、反光、阴影、材质、纹理和背景细节，
+                        而这些恰恰是传统 mesh 渲染最容易和现实拉开差距的部分。
+                    </p>
+                    <p>
+                        过去很多成功的 sim-to-real 操作方法依赖深度、点云、触觉或本体感觉，因为这些模态更“稳”。但如果任务只能靠相机图像来做，
+                        策略常常学到的是“模拟器的纹理规律”，而不是“真实世界的操作能力”。SplatSim 正是针对这个空缺：作者不去重做整个模拟器，
+                        而是专门重做渲染层。
+                    </p>
+                    <ul>
+                        <li>问题核心：RGB-only 操作策略很容易在视觉层面崩掉。</li>
+                        <li>作者选择：保留已有物理仿真器，把视觉环境替换为 Gaussian Splatting。</li>
+                        <li>目标：让策略训练仍然便宜、可扩展，同时让画面更接近现实。</li>
+                    </ul>
+                </section>
+
+                <section id="overview" class="section-card">
+                    <h2 class="section-title"><span class="section-index">2</span> 核心思路与系统总览</h2>
+                    <div class="two-col">
+                        <div class="figure-panel">
+                            <h3>方法流程图（重绘）</h3>
+                            <div class="mt-4 p-4 bg-white rounded-xl border border-slate-100 shadow-sm">
+                                <div class="flex flex-col space-y-3 relative">
+                                    <div class="absolute left-6 top-6 bottom-6 w-0.5 bg-blue-200 z-0"></div>
+                                    
+                                    <div class="relative z-10 flex items-center group">
+                                        <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-xl border-4 border-white shadow-sm transition-transform group-hover:scale-110">
+                                            <i class="fas fa-gamepad"></i>
+                                        </div>
+                                        <div class="ml-4 flex-1 bg-gradient-to-r from-slate-50 to-white p-3 rounded-lg border border-slate-200 shadow-sm">
+                                            <div class="font-bold text-slate-800 text-sm">1. 物理后端</div>
+                                            <div class="text-xs text-slate-500 mt-1">物理模拟器中收集专家演示轨迹</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="relative z-10 flex items-center group">
+                                        <div class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 text-xl border-4 border-white shadow-sm transition-transform group-hover:scale-110">
+                                            <i class="fas fa-object-group"></i>
+                                        </div>
+                                        <div class="ml-4 flex-1 bg-gradient-to-r from-slate-50 to-white p-3 rounded-lg border border-slate-200 shadow-sm">
+                                            <div class="font-bold text-slate-800 text-sm">2. 资产对齐</div>
+                                            <div class="text-xs text-slate-500 mt-1">机器人链节、物体、夹爪与 3DGS 坐标对齐</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="relative z-10 flex items-center group">
+                                        <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 text-xl border-4 border-white shadow-sm transition-transform group-hover:scale-110">
+                                            <i class="fas fa-image"></i>
+                                        </div>
+                                        <div class="ml-4 flex-1 bg-gradient-to-r from-slate-50 to-white p-3 rounded-lg border border-slate-200 shadow-sm">
+                                            <div class="font-bold text-slate-800 text-sm">3. 高保真重渲染</div>
+                                            <div class="text-xs text-slate-500 mt-1">按物理仿真状态，用 3DGS 重渲染动态 RGB 观测</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="relative z-10 flex items-center group">
+                                        <div class="w-12 h-12 rounded-full bg-pink-100 flex items-center justify-center text-pink-600 text-xl border-4 border-white shadow-sm transition-transform group-hover:scale-110">
+                                            <i class="fas fa-project-diagram"></i>
+                                        </div>
+                                        <div class="ml-4 flex-1 bg-gradient-to-r from-slate-50 to-white p-3 rounded-lg border border-slate-200 shadow-sm">
+                                            <div class="font-bold text-slate-800 text-sm">4. 策略训练</div>
+                                            <div class="text-xs text-slate-500 mt-1">用合成的高保真轨迹训练 Diffusion Policy</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="relative z-10 flex items-center group">
+                                        <div class="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 text-xl border-4 border-white shadow-sm transition-transform group-hover:scale-110">
+                                            <i class="fas fa-robot"></i>
+                                        </div>
+                                        <div class="ml-4 flex-1 bg-gradient-to-r from-emerald-50 to-white p-3 rounded-lg border border-emerald-200 shadow-sm">
+                                            <div class="font-bold text-emerald-800 text-sm">5. 真实验证</div>
+                                            <div class="text-xs text-emerald-600 mt-1">零样本部署到 4 个真实操作任务</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="caption">这张图强调 SplatSim 的本质：它不是一个全新模拟器，而是“用 3DGS 重写渲染层”的数据生成框架。</p>
+                        </div>
+                        <div class="mini-card">
+                            <h3>怎么看原论文的关键图</h3>
+                            <p>建议优先看原文 Figure 1 和 Figure 2：</p>
+                            <ul>
+                                <li>Figure 1 回答“为什么 3DGS 会比传统 mesh 更适合视觉迁移”；</li>
+                                <li>Figure 2 回答“如何把静态 splat 场景变成随仿真状态变化的动态观测”。</li>
+                            </ul>
+                            <div class="callout">
+                                这篇论文最强的工程点不是训练网络，而是把机器人链节、物体和夹爪都做成“可随状态重渲染”的场景资产。
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="mechanisms" class="section-card">
+                    <h2 class="section-title"><span class="section-index">3</span> 最值得看懂的 3 个关键机制</h2>
+                    <div class="card-grid">
+                        <article class="mini-card">
+                            <h3>机制一：用 3DGS 替换视觉渲染层</h3>
+                            <p>
+                                物理后端仍然来自成熟模拟器，但最终给策略的图像不再由传统 mesh 渲染，而是由高保真的 Gaussian Splats 生成。
+                                这样做的结果，是保住了模拟器的效率，同时显著压低了视觉分布差距。
+                            </p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>机制二：让机器人和物体“跟着仿真动”</h3>
+                            <p>
+                                这不是简单拍一个静态 3DGS 场景。作者需要把机器人链节、物体和夹爪从 splat 模型中分割出来，再与模拟器坐标系对齐。
+                                文中用了 `ICP` 对齐、机器人链节分割，以及对平行夹爪的 `KNN` 分类分割，才能在新姿态下正确渲染。
+                            </p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>机制三：合成 RGB 轨迹喂给 Diffusion Policy</h3>
+                            <p>
+                                对齐和重渲染之后，模拟器轨迹就能被转换成逼真的 RGB 状态序列，再训练 Diffusion Policy。
+                                为了弥补阴影、线缆、柔性部件等残余差异，作者还用图像增强进一步提高真实部署鲁棒性。
+                            </p>
+                        </article>
+                    </div>
+                    <div class="insight-box" style="margin-top:16px;">
+                        <h3>为什么 SplatSim 是“过桥”而不是“替代”</h3>
+                        <p>
+                            它并没有试图推翻传统模拟器，而是精准替换最拖后腿的那一层，也就是视觉渲染。这种“最小改动、最大收益”的策略，
+                            对很多已有仿真资产的团队尤其现实。
+                        </p>
+                    </div>
+                </section>
+
+                <section id="results" class="section-card">
+                    <h2 class="section-title"><span class="section-index">4</span> 实验结果说明了什么</h2>
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-value">86.25%</div>
+                            <div class="metric-label">零样本真实部署</div>
+                            <div class="metric-note">纯合成数据训练的 RGB 策略在真实世界中的平均成功率。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">97.5%</div>
+                            <div class="metric-label">真实数据上限</div>
+                            <div class="metric-note">用真实数据训练的策略表现，说明两者已经非常接近。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">4</div>
+                            <div class="metric-label">真实任务</div>
+                            <div class="metric-note">不是单任务特例，而是跨多个 manipulation 任务验证。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">RGB</div>
+                            <div class="metric-label">唯一观测模态</div>
+                            <div class="metric-note">部署时不依赖深度或点云，这一点尤其关键。</div>
+                        </div>
+                    </div>
+                    <p>
+                        这些结果说明，`3DGS` 在 sim-to-real 里最直接的价值，就是把“看见的世界”变得更真实。对 RGB-only 策略而言，这种改进是决定性的，
+                        因为它直接作用在策略输入分布上。
+                    </p>
+                    <details>
+                        <summary>为什么 86.25% 这个数字有说服力</summary>
+                        <p>
+                            它并不是在“仿真里好看一点”而已，而是在真实任务上接近真实数据训练策略的表现。也就是说，这套渲染与对齐流程已经足以让大部分
+                            视觉层差距消失到一个可接受范围内。
+                        </p>
+                    </details>
+                </section>
+
+                <section id="implications" class="section-card">
+                    <h2 class="section-title"><span class="section-index">5</span> 这篇论文对 sim-to-real / 三航方向意味着什么</h2>
+                    <p>
+                        如果说前一篇飞行论文告诉我们 `3DGS` 可以进入无人机导航，那么 SplatSim 则更明确地告诉我们：`3DGS` 作为高保真显式表示，
+                        完全可以成为策略学习里的“数据生产层”。
+                    </p>
+                    <div class="compare-grid" style="margin:16px 0;">
+                        <div class="compare-card">
+                            <h3>传统做法</h3>
+                            <p>大量依赖 domain randomization，调参重、工程负担大。</p>
+                        </div>
+                        <div class="compare-card">
+                            <h3>SplatSim 做法</h3>
+                            <p>不先随机化一切，而是先把场景视觉做真，再用少量增强补残差。</p>
+                        </div>
+                        <div class="compare-card">
+                            <h3>对三航的启发</h3>
+                            <p>机场、舰船甲板、在轨作业区等都可能采用“真实扫描 + 状态驱动重渲染”的思路。</p>
+                        </div>
+                    </div>
+                    <details>
+                        <summary>它的适用边界是什么</summary>
+                        <p>
+                            这篇工作最强的是视觉迁移，不是全物理世界模型。它默认物理后端本身还足够可信，因此更适合“动力学已有成熟模型，但视觉差距过大”的问题。
+                        </p>
+                    </details>
+                    <details>
+                        <summary>为什么这篇特别适合你们组讨论</summary>
+                        <p>
+                            因为你们已有空间感知基础，这意味着把真实环境快速变成高保真数字资产，本身就是潜在优势。SplatSim 正好展示了这种优势如何进一步转化成
+                            策略训练能力，而不只是场景重建结果。
+                        </p>
+                    </details>
+                </section>
+
+                <section id="source" class="section-card">
+                    <h2 class="section-title"><span class="section-index">6</span> 原论文与延伸阅读</h2>
+                    <p>阅读顺序建议：先看 Figure 1/2 的总流程，再看机器人链节和夹爪分割部分，最后看 Table I 的成功率和数据成本对比。</p>
+                    <a class="footer-link" href="https://arxiv.org/abs/2409.10161" target="_blank">
+                        <i class="fas fa-external-link-alt"></i>
+                        打开原论文页面
+                    </a>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

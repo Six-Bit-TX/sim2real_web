@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physically Embodied Gaussian Splatting: A Visually Learnt and Physically Grounded 3D Representation for Robotics</title>
+    <link rel="stylesheet" href="paper-common.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    </script>
+</head>
+<body>
+    <div class="paper-shell">
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> 返回主页</a>
+
+        <section class="hero">
+            <div class="hero-kicker"><i class="fas fa-atom"></i> 表示层走向世界模型的关键案例</div>
+            <h1 class="hero-title">Physically Embodied Gaussian Splatting</h1>
+            <p class="hero-subtitle">
+                如果说很多 `3DGS` 工作解决的是“看起来像不像”，这篇论文则进一步回答“动起来对不对”。
+                它把高斯表示和粒子物理系统绑在一起，形成了一个可预测、可纠偏、可同步现实的表示框架。
+            </p>
+            <div class="tag-row">
+                <span class="tag"><i class="fas fa-cubes"></i> 3DGS</span>
+                <span class="tag"><i class="fas fa-circle-nodes"></i> Gaussian-Particle</span>
+                <span class="tag"><i class="fas fa-magnet"></i> Visual Forces</span>
+                <span class="tag"><i class="fas fa-globe"></i> World Model</span>
+            </div>
+            <div class="takeaway">
+                一句话 takeaway：这篇工作最值得记住的点是，`3DGS` 不再只是渲染器，而是通过粒子物理和视觉纠偏进入了“可预测、可同步现实”的世界模型范式。
+            </div>
+            <div class="quick-grid">
+                <div class="quick-card">
+                    <div class="quick-label">它解决什么</div>
+                    <div class="quick-value">纯视觉表示无法保证物理一致，纯物理模型又难以跟上真实观测。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">核心设计</div>
+                    <div class="quick-value">粒子负责物理状态，高斯负责视觉外观，二者通过“视觉力”闭环纠偏。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">最强证据</div>
+                    <div class="quick-value">可以追踪绳索、推倒、抓取和多物体场景，并实现在线同步。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">对讨论的意义</div>
+                    <div class="quick-value">它把“感知表示”直接推进到了“认知中的状态演化预测”。</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="page-grid">
+            <aside class="toc">
+                <h2>页面导航</h2>
+                <a href="#problem">1. 这篇论文要解决什么</a>
+                <a href="#overview">2. 核心思路与系统总览</a>
+                <a href="#mechanisms">3. 最值得看懂的机制</a>
+                <a href="#results">4. 实验结果说明了什么</a>
+                <a href="#implications">5. 对 sim-to-real 的意义</a>
+                <div class="source-link">
+                    <a href="#source">查看原论文与项目链接</a>
+                </div>
+            </aside>
+
+            <main class="content">
+                <section id="problem" class="section-card">
+                    <h2 class="section-title"><span class="section-index">1</span> 这篇论文要解决什么</h2>
+                    <p class="lead">
+                        很多高保真表示方法可以生成逼真的图像，但这不代表它们知道物体会怎么动。对于机器人系统来说，
+                        “看得像”只是第一步，真正难的是“预测未来状态，并在预测错了时把状态拉回现实”。
+                    </p>
+                    <p>
+                        这篇论文瞄准的正是这个缺口。作者认为，一个真正服务机器人交互的表示，需要同时具备三件事：
+                        表示当前几何外观、预测未来物理状态，以及利用观测不断纠正自己的误差。
+                    </p>
+                    <ul>
+                        <li>纯 3DGS：视觉一致性强，但没有天然物理约束。</li>
+                        <li>纯物理粒子系统：能模拟运动，但和真实视觉观测脱节。</li>
+                        <li>论文目标：把两者合起来，形成统一的视觉-物理表示。</li>
+                    </ul>
+                </section>
+
+                <section id="overview" class="section-card">
+                    <h2 class="section-title"><span class="section-index">2</span> 核心思路与系统总览</h2>
+                    <div class="two-col">
+                        <div class="figure-panel">
+                            <h3>闭环机制图（重绘）</h3>
+                            <div class="mt-4 p-5 bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl shadow-lg border border-slate-700">
+                                <div class="relative max-w-sm mx-auto">
+                                    <!-- 循环轨道线 -->
+                                    <div class="absolute inset-0 border-2 border-dashed border-blue-500/30 rounded-full scale-110"></div>
+                                    
+                                    <div class="flex flex-col items-center gap-6 relative z-10">
+                                        <!-- Top Node -->
+                                        <div class="bg-slate-800 border-2 border-indigo-500 p-3 rounded-xl shadow-[0_0_15px_rgba(99,102,241,0.4)] text-center w-full">
+                                            <div class="text-indigo-400 mb-1"><i class="fas fa-atom text-2xl"></i></div>
+                                            <div class="font-bold text-white">粒子物理系统</div>
+                                            <div class="text-xs text-slate-400 mt-1">前向 rollout 预测物理状态</div>
+                                        </div>
+                                        
+                                        <div class="flex w-full justify-between gap-4">
+                                            <!-- Left Node -->
+                                            <div class="bg-slate-800 border-2 border-purple-500 p-3 rounded-xl shadow-[0_0_15px_rgba(168,85,247,0.4)] text-center flex-1">
+                                                <div class="text-purple-400 mb-1"><i class="fas fa-cubes text-xl"></i></div>
+                                                <div class="font-bold text-white text-sm">高斯渲染</div>
+                                                <div class="text-xs text-slate-400 mt-1">生成预测图像</div>
+                                            </div>
+                                            
+                                            <!-- Right Node -->
+                                            <div class="bg-slate-800 border-2 border-emerald-500 p-3 rounded-xl shadow-[0_0_15px_rgba(16,185,129,0.4)] text-center flex-1">
+                                                <div class="text-emerald-400 mb-1"><i class="fas fa-camera text-xl"></i></div>
+                                                <div class="font-bold text-white text-sm">真实观测</div>
+                                                <div class="text-xs text-slate-400 mt-1">获取当前 RGB</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Bottom Node -->
+                                        <div class="bg-slate-800 border-2 border-pink-500 p-3 rounded-xl shadow-[0_0_15px_rgba(236,72,153,0.4)] text-center w-full relative">
+                                            <div class="text-pink-400 mb-1"><i class="fas fa-magnet text-2xl"></i></div>
+                                            <div class="font-bold text-white">Visual Forces</div>
+                                            <div class="text-xs text-slate-400 mt-1">比较差异，生成视觉力纠偏粒子</div>
+                                            <!-- 向上纠偏箭头 -->
+                                            <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-pink-500 text-xl animate-bounce">
+                                                <i class="fas fa-arrow-up"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="caption mt-4">最核心的想法是：预测和观测之间的视觉差异，不只是拿来算误差，而是转化成会作用在粒子上的“视觉力”。</p>
+                        </div>
+                        <div class="mini-card">
+                            <h3>怎么看原论文的图</h3>
+                            <p>
+                                建议优先看原论文的双表示框架图，再看绳索、推倒、抓取等实验序列图。前者说明“结构怎么搭”，后者说明“它是不是只会做静态跟踪”。
+                            </p>
+                            <div class="callout">
+                                这篇论文真正新颖的地方，不是“又加了个物理模块”，而是把视觉误差直接转成物理校正信号。
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="mechanisms" class="section-card">
+                    <h2 class="section-title"><span class="section-index">3</span> 最值得看懂的 3 个关键机制</h2>
+                    <div class="card-grid">
+                        <article class="mini-card">
+                            <h3>机制一：Gaussian-Particle 双表示</h3>
+                            <p>
+                                粒子部分负责质量、位置、速度、碰撞等物理属性，高斯部分负责颜色、尺度、透明度和渲染外观。
+                                两者绑定后，系统既能“看”，又能“动”。
+                            </p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>机制二：先预测未来，再用观测纠偏</h3>
+                            <p>
+                                粒子系统负责前向 rollout，给出一个物理上合理的未来状态；但预测并不总对，所以作者再把这个状态渲染成图像，
+                                与真实相机画面比较，让观测把预测拉回现实。
+                            </p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>机制三：Visual Forces 是桥梁</h3>
+                            <p>
+                                视觉误差不再只是 loss，而被解释成粒子上的校正力。这样做的意义是，观测更新不是“重新估计一个状态”，
+                                而是“在物理约束下把状态往正确方向推”，这使系统更适合实时同步。
+                            </p>
+                        </article>
+                    </div>
+                    <div class="insight-box" style="margin-top:16px;">
+                        <h3>为什么这一步很像世界模型</h3>
+                        <p>
+                            因为它已经不只是存储一个静态世界，而是在做“状态表示 + 未来预测 + 观测校正”的闭环。这正是很多世界模型系统最核心的结构。
+                        </p>
+                    </div>
+                </section>
+
+                <section id="results" class="section-card">
+                    <h2 class="section-title"><span class="section-index">4</span> 实验结果说明了什么</h2>
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-value">30Hz</div>
+                            <div class="metric-label">在线运行频率</div>
+                            <div class="metric-note">项目介绍中给出的实时同步量级，说明它不是纯离线优化。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">3</div>
+                            <div class="metric-label">相机输入</div>
+                            <div class="metric-note">只用少量相机观测就能维持同步，不依赖重型动捕系统。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">4+</div>
+                            <div class="metric-label">典型场景</div>
+                            <div class="metric-note">包括 rope、pushover、pickup、多物体追踪等。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">Sync</div>
+                            <div class="metric-label">核心目标</div>
+                            <div class="metric-note">实验重点不是分类精度，而是“预测后还能不能跟上现实”。</div>
+                        </div>
+                    </div>
+                    <p>
+                        这些实验说明，这套表示并不只适合刚体和简单场景。作者刻意用了绳索、推倒、抓取、多物体等更复杂的例子，
+                        目的就是证明“视觉 + 物理”的联合表示在动态世界中是可用的。
+                    </p>
+                    <details>
+                        <summary>为什么 rope 和 pickup 这样的实验很关键</summary>
+                        <p>
+                            因为这类任务最容易暴露纯视觉表示的短板。绳索会变形，抓取会发生接触和瞬时运动变化。如果这些都能跟上，
+                            说明它已经超出了静态高斯渲染的能力边界。
+                        </p>
+                    </details>
+                </section>
+
+                <section id="implications" class="section-card">
+                    <h2 class="section-title"><span class="section-index">5</span> 这篇论文对 sim-to-real / 三航方向意味着什么</h2>
+                    <p>
+                        这篇论文最大的价值，在于把“高保真重构”往前推了一步。它告诉我们：如果只停留在把现实重建得更像，离智能闭环还差半截；
+                        但如果把重构和物理预测、在线纠偏绑在一起，它就能成为世界模型的底座。
+                    </p>
+                    <div class="compare-grid" style="margin:16px 0;">
+                        <div class="compare-card">
+                            <h3>纯视觉 3DGS</h3>
+                            <p>擅长表示“当前长什么样”，但不保证未来怎么变。</p>
+                        </div>
+                        <div class="compare-card">
+                            <h3>这篇论文</h3>
+                            <p>在预测未来时保留物理先验，并让观测持续纠偏。</p>
+                        </div>
+                        <div class="compare-card">
+                            <h3>对三航的启发</h3>
+                            <p>甲板起伏、柔性结构、在轨接触、缆绳等都可能需要类似思路。</p>
+                        </div>
+                    </div>
+                    <details>
+                        <summary>这篇论文最适合放在你们讨论中的哪一层</summary>
+                        <p>
+                            它最适合放在“从感知走向认知”这一层，因为它已经开始建模状态随时间和物理约束如何演化，而不是只把传感器数据变成静态结构化信息。
+                        </p>
+                    </details>
+                    <details>
+                        <summary>它的边界在哪里</summary>
+                        <p>
+                            这仍然是特定场景、特定观测配置下的世界表示框架，不等于完整通用智能体；但它已经展示了高保真表示如何成为预测和同步系统的核心部件。
+                        </p>
+                    </details>
+                </section>
+
+                <section id="source" class="section-card">
+                    <h2 class="section-title"><span class="section-index">6</span> 原论文与延伸阅读</h2>
+                    <p>建议阅读顺序：先看双表示框架图，再看 visual forces 的解释，最后看 rope / pickup 等实验序列。</p>
+                    <a class="footer-link" href="https://proceedings.mlr.press/v270/abou-chakra25a.html" target="_blank">
+                        <i class="fas fa-external-link-alt"></i>
+                        打开原论文页面
+                    </a>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

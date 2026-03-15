@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bridging the Sim-to-Real Gap - 讨论材料</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    </script>
+    <style>
+        .gradient-text {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .paper-card { transition: all 0.3s ease; }
+        .paper-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-900 to-indigo-800 text-white py-20 px-6 text-center shadow-lg relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 32px 32px;"></div>
+        <div class="max-w-4xl mx-auto relative z-10">
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4 tracking-tight">Bridging the Sim-to-Real Gap</h1>
+            <p class="text-xl md:text-2xl text-blue-100 font-light">从空间感知到世界模型与闭环交互</p>
+            <div class="mt-8 inline-block bg-white/20 backdrop-blur px-6 py-2 rounded-full text-sm font-medium border border-white/30">
+                <i class="fas fa-users mr-2"></i>组会讨论材料
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 py-12 space-y-16">
+
+        <!-- Section 1 -->
+        <section class="scroll-mt-16" id="sec1">
+            <div class="flex items-center mb-8">
+                <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-xl font-bold mr-4">1</div>
+                <h2 class="text-3xl font-bold text-slate-800">对“什么叫智能”的工作性回答</h2>
+            </div>
+            
+            <div class="glass-card rounded-2xl p-8 mb-8 border-l-4 border-l-blue-500">
+                <p class="text-lg mb-6 text-slate-600">把“智能”理解为一个由 <span class="font-bold text-blue-600">感知-认知-交互</span> 构成的闭环系统，而不是单一能力的堆叠。</p>
+                
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 hover:border-blue-200 transition-colors">
+                        <div class="text-blue-500 text-3xl mb-4"><i class="fas fa-eye"></i></div>
+                        <h3 class="text-xl font-bold mb-2">感知 (Perception)</h3>
+                        <p class="text-sm text-slate-600">响应性智能。把原始传感器数据转化为结构化、可计算、可对齐的世界状态（重构、定位、识别）。</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 hover:border-indigo-200 transition-colors">
+                        <div class="text-indigo-500 text-3xl mb-4"><i class="fas fa-brain"></i></div>
+                        <h3 class="text-xl font-bold mb-2">认知 (Cognition)</h3>
+                        <p class="text-sm text-slate-600">预测性智能。在已有状态表示之上，理解“世界会怎样演化”（预测、因果推理、任务分解）。</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 hover:border-purple-200 transition-colors">
+                        <div class="text-purple-500 text-3xl mb-4"><i class="fas fa-robot"></i></div>
+                        <h3 class="text-xl font-bold mb-2">交互 (Interaction)</h3>
+                        <p class="text-sm text-slate-600">串接闭环。把智能体和真实世界真正闭环起来（执行、反馈、在线修正、安全约束）。</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 flex flex-col items-center">
+                    <h4 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">智能闭环结构示意图</h4>
+                    <div class="mermaid">
+                        flowchart LR
+                            realObs["真实观测"] --> perception["感知: 重构与状态表示"]
+                            perception --> twin["数字孪生/仿真环境"]
+                            twin --> cognition["认知: 世界模型与演化预测"]
+                            cognition --> interaction["交互: 规划执行与在线纠偏"]
+                            interaction --> realWorld["真实世界反馈"]
+                            realWorld --> realObs
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2 -->
+        <section class="scroll-mt-16" id="sec2">
+            <div class="flex items-center mb-8">
+                <div class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 text-xl font-bold mr-4">2</div>
+                <h2 class="text-3xl font-bold text-slate-800">为何主题是 Sim-to-Real Gap?</h2>
+            </div>
+            
+            <p class="text-lg text-slate-600 mb-6">直观地说，`sim-to-real gap` 不是一句简单的“仿真不够真实”。更准确地说，它是三种失配的叠加：</p>
+            
+            <div class="space-y-4">
+                <div class="flex items-start p-5 bg-white rounded-xl shadow-sm border-l-4 border-l-red-400">
+                    <div class="mt-1 mr-4 text-red-400"><i class="fas fa-camera-retro text-2xl"></i></div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-800">感知 Gap</h3>
+                        <p class="text-slate-600">真实世界和仿真世界的观测分布不一致，导致模型“看见”的东西不同。</p>
+                    </div>
+                </div>
+                <div class="flex items-start p-5 bg-white rounded-xl shadow-sm border-l-4 border-l-yellow-500">
+                    <div class="mt-1 mr-4 text-yellow-500"><i class="fas fa-project-diagram text-2xl"></i></div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-800">认知 Gap</h3>
+                        <p class="text-slate-600">仿真中的状态演化规律和真实世界不一致，导致模型“想象”的未来不对。</p>
+                    </div>
+                </div>
+                <div class="flex items-start p-5 bg-white rounded-xl shadow-sm border-l-4 border-l-green-500">
+                    <div class="mt-1 mr-4 text-green-500"><i class="fas fa-gamepad text-2xl"></i></div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-800">交互 Gap</h3>
+                        <p class="text-slate-600">命令动作、实际执行、反馈时延和安全约束在仿真与现实中不一致，导致模型“做出来”的结果不对。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3 -->
+        <section class="scroll-mt-16" id="sec3">
+            <div class="flex items-center mb-8">
+                <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 text-xl font-bold mr-4">3</div>
+                <h2 class="text-3xl font-bold text-slate-800">核心判断与 3DGS 的位置</h2>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-8 rounded-2xl shadow-lg relative overflow-hidden">
+                    <i class="fas fa-quote-left absolute text-slate-700 text-6xl top-4 left-4 opacity-50"></i>
+                    <div class="relative z-10">
+                        <h3 class="text-xl font-bold mb-4 text-blue-300">重构是理解世界最深层的入口</h3>
+                        <ul class="space-y-3 text-slate-300 text-sm">
+                            <li><i class="fas fa-check-circle text-blue-400 mr-2"></i>将真实世界从“不可控的数据流”变成“可操作的状态空间”</li>
+                            <li><i class="fas fa-check-circle text-blue-400 mr-2"></i>使得数字孪生成为可能，显著降低试错成本</li>
+                            <li><i class="fas fa-check-circle text-blue-400 mr-2"></i>为智能体提供接近“无限”的重采样和重新组合的训练数据</li>
+                        </ul>
+                        <div class="mt-6 p-4 bg-white/10 rounded-lg backdrop-blur-sm border border-white/20">
+                            <p class="font-semibold text-white">结论：</p>
+                            <p class="text-sm mt-1">高保真重构是形成世界模型和大规模可控训练环境的基础，是智能的重要底座，<span class="text-red-300 font-bold">但不是智能的终点。</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="text-xl font-bold mb-4 text-slate-800 flex items-center">
+                        <i class="fas fa-cubes text-purple-500 mr-3 text-2xl"></i>
+                        3DGS 的桥梁作用
+                    </h3>
+                    <p class="text-slate-600 text-sm mb-4">
+                        3DGS 提供了一种非常适合作为 <strong>sim-to-real bridge</strong> 的显式三维表示：
+                    </p>
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <span class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-semibold">显式表示</span>
+                        <span class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-semibold">高保真分布</span>
+                        <span class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-semibold">实时渲染</span>
+                    </div>
+                    <p class="text-slate-600 text-sm border-l-2 border-purple-400 pl-4 italic">
+                        "用大量局部显式基元去逼近现实世界，可能是一条兼顾真实感、效率与可交互性的有效路线。"
+                    </p>
+                    <p class="text-slate-500 text-xs mt-4">
+                        *注意：3DGS 擅长外观一致性，若要“动起来也对”，需结合物理动力学。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4 -->
+        <section class="scroll-mt-16" id="sec4">
+            <div class="flex items-center mb-8">
+                <div class="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 text-xl font-bold mr-4">4</div>
+                <h2 class="text-3xl font-bold text-slate-800">面向三航的 5 个可拓展方向</h2>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <!-- Tab Headers -->
+                <div class="flex flex-wrap border-b border-slate-200 bg-slate-50">
+                    <button class="tab-btn flex-1 py-4 px-4 text-sm font-bold text-center border-b-2 transition-colors border-blue-500 text-blue-600 bg-white" onclick="switchTab(event, 'tab1')">1. 数字孪生底座</button>
+                    <button class="tab-btn flex-1 py-4 px-4 text-sm font-bold text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-100" onclick="switchTab(event, 'tab2')">2. 多模态鲁棒重构</button>
+                    <button class="tab-btn flex-1 py-4 px-4 text-sm font-bold text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-100" onclick="switchTab(event, 'tab3')">3. 4D 世界模型</button>
+                    <button class="tab-btn flex-1 py-4 px-4 text-sm font-bold text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-100" onclick="switchTab(event, 'tab4')">4. 交互式重构</button>
+                    <button class="tab-btn flex-1 py-4 px-4 text-sm font-bold text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-100" onclick="switchTab(event, 'tab5')">5. 在线闭环校正</button>
+                </div>
+
+                <!-- Tab Contents -->
+                <div class="p-8">
+                    <div id="tab1" class="tab-content active">
+                        <h3 class="text-2xl font-bold mb-4 text-slate-800"><i class="fas fa-cube text-blue-500 mr-2"></i>三航场景的 real-to-sim 数字孪生底座</h3>
+                        <p class="text-slate-600 mb-4">核心目标是把真实三航场景快速转化为可训练、可回放、可编辑、可评测的数字孪生环境。</p>
+                        <ul class="space-y-2 text-sm text-slate-700 mb-6">
+                            <li><strong class="text-slate-900">典型场景：</strong> 机坪与机库、舰船甲板与舱室、空间站舱内环境、在轨服务近距离作业区域。</li>
+                            <li><strong class="text-slate-900">关键技术：</strong> <code class="bg-slate-100 text-blue-600 px-1 py-0.5 rounded">3DGS</code>, <code class="bg-slate-100 text-blue-600 px-1 py-0.5 rounded">SLAM</code>, <code class="bg-slate-100 text-blue-600 px-1 py-0.5 rounded">mesh/GS fusion</code>, <code class="bg-slate-100 text-blue-600 px-1 py-0.5 rounded">differentiable rendering</code></li>
+                        </ul>
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                            <strong class="text-blue-800"><i class="fas fa-question-circle mr-1"></i> 讨论问题：</strong>
+                            <span class="text-blue-700">我们首先该做“高保真静态底座”，还是直接做“可实时更新的动态孪生”？</span>
+                        </div>
+                    </div>
+
+                    <div id="tab2" class="tab-content">
+                        <h3 class="text-2xl font-bold mb-4 text-slate-800"><i class="fas fa-layer-group text-indigo-500 mr-2"></i>极端条件下的多模态鲁棒重构</h3>
+                        <p class="text-slate-600 mb-4">三航场景的视觉条件往往比通用室内恶劣（金属强反光、海面眩光、低纹理、雾天、夜间、逆光）。</p>
+                        <ul class="space-y-2 text-sm text-slate-700 mb-6">
+                            <li><strong class="text-slate-900">典型场景：</strong> 海面船舶监测、机场夜间巡检、强太阳照射下的机体/卫星结构观测。</li>
+                            <li><strong class="text-slate-900">关键技术：</strong> <code class="bg-slate-100 text-indigo-600 px-1 py-0.5 rounded">RGB-LiDAR-radar-IR fusion</code>, <code class="bg-slate-100 text-indigo-600 px-1 py-0.5 rounded">自监督跨模态对齐</code>, <code class="bg-slate-100 text-indigo-600 px-1 py-0.5 rounded">反光材质建模</code></li>
+                        </ul>
+                        <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-100">
+                            <strong class="text-indigo-800"><i class="fas fa-question-circle mr-1"></i> 讨论问题：</strong>
+                            <span class="text-indigo-700">对于三航任务，最有现实可得性的模态组合是什么？</span>
+                        </div>
+                    </div>
+
+                    <div id="tab3" class="tab-content">
+                        <h3 class="text-2xl font-bold mb-4 text-slate-800"><i class="fas fa-clock text-purple-500 mr-2"></i>从静态地图走向 4D 世界模型</h3>
+                        <p class="text-slate-600 mb-4">不只是“把场景重建出来”，而是要预测场景和目标如何随时间演化。动态性往往是三航任务本身。</p>
+                        <ul class="space-y-2 text-sm text-slate-700 mb-6">
+                            <li><strong class="text-slate-900">典型场景：</strong> 甲板起伏、无人机编队、目标船只运动、交会对接过程、机械臂与目标相对运动。</li>
+                            <li><strong class="text-slate-900">关键技术：</strong> <code class="bg-slate-100 text-purple-600 px-1 py-0.5 rounded">4DGS</code>, <code class="bg-slate-100 text-purple-600 px-1 py-0.5 rounded">scene flow</code>, <code class="bg-slate-100 text-purple-600 px-1 py-0.5 rounded">dynamic occupancy</code>, <code class="bg-slate-100 text-purple-600 px-1 py-0.5 rounded">action-conditioned prediction</code></li>
+                        </ul>
+                        <div class="bg-purple-50 p-4 rounded-lg border border-purple-100">
+                            <strong class="text-purple-800"><i class="fas fa-question-circle mr-1"></i> 讨论问题：</strong>
+                            <span class="text-purple-700">我们应该先建模“环境自身的动态”，还是先建模“动作驱动下的动态”？</span>
+                        </div>
+                    </div>
+
+                    <div id="tab4" class="tab-content">
+                        <h3 class="text-2xl font-bold mb-4 text-slate-800"><i class="fas fa-hands-helping text-teal-500 mr-2"></i>主动感知与交互式重构</h3>
+                        <p class="text-slate-600 mb-4">感知不应该只是被动接收。为了任务而看，主动选择视角、主动补观测、主动降低不确定性。</p>
+                        <ul class="space-y-2 text-sm text-slate-700 mb-6">
+                            <li><strong class="text-slate-900">典型场景：</strong> 无人机自主巡检、舰载平台视角规划、在轨目标近距离观测与重定位。</li>
+                            <li><strong class="text-slate-900">关键技术：</strong> <code class="bg-slate-100 text-teal-600 px-1 py-0.5 rounded">Next Best View</code>, <code class="bg-slate-100 text-teal-600 px-1 py-0.5 rounded">active SLAM</code>, <code class="bg-slate-100 text-teal-600 px-1 py-0.5 rounded">information gain</code>, <code class="bg-slate-100 text-teal-600 px-1 py-0.5 rounded">belief-space planning</code></li>
+                        </ul>
+                        <div class="bg-teal-50 p-4 rounded-lg border border-teal-100">
+                            <strong class="text-teal-800"><i class="fas fa-question-circle mr-1"></i> 讨论问题：</strong>
+                            <span class="text-teal-700">能否把“重构质量提升”和“任务成功率提升”放到一个统一优化目标里？</span>
+                        </div>
+                    </div>
+
+                    <div id="tab5" class="tab-content">
+                        <h3 class="text-2xl font-bold mb-4 text-slate-800"><i class="fas fa-shield-alt text-red-500 mr-2"></i>在线 sim-to-real 校正与安全闭环控制</h3>
+                        <p class="text-slate-600 mb-4">系统必须在运行中持续发现 gap、修正 gap，而不是依靠离线训练一次性解决所有问题。</p>
+                        <ul class="space-y-2 text-sm text-slate-700 mb-6">
+                            <li><strong class="text-slate-900">典型场景：</strong> 复杂水域自主航行、舰船靠泊与避碰、无人机自主降落、交会对接与在轨维修。</li>
+                            <li><strong class="text-slate-900">关键技术：</strong> <code class="bg-slate-100 text-red-600 px-1 py-0.5 rounded">online adaptation</code>, <code class="bg-slate-100 text-red-600 px-1 py-0.5 rounded">system identification</code>, <code class="bg-slate-100 text-red-600 px-1 py-0.5 rounded">MPC</code>, <code class="bg-slate-100 text-red-600 px-1 py-0.5 rounded">test-time adaptation</code></li>
+                        </ul>
+                        <div class="bg-red-50 p-4 rounded-lg border border-red-100">
+                            <strong class="text-red-800"><i class="fas fa-question-circle mr-1"></i> 讨论问题：</strong>
+                            <span class="text-red-700">对于不同任务，在线纠偏允许的延迟、误差和安全边界分别是多少？</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded-r-lg shadow-sm">
+                <p class="text-yellow-800 font-medium">💡 起步建议：</p>
+                <p class="text-yellow-700 text-sm mt-1">如果只允许先启动一个较小但能形成持续积累的切口，优先建议从 <strong>方向一：数字孪生底座</strong> 开始，再逐步向方向二和方向五延展。这最贴近空间感知基础，也易形成平台型成果。</p>
+            </div>
+        </section>
+
+        <!-- Section 5: References (Interactive Cards) -->
+        <section class="scroll-mt-16" id="sec5">
+            <div class="flex items-center mb-8">
+                <div class="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 text-xl font-bold mr-4">5</div>
+                <h2 class="text-3xl font-bold text-slate-800">重要参考论文</h2>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Paper 1 -->
+                <a href="quach25a.html" class="paper-card block bg-white rounded-xl p-6 border border-slate-200 hover:border-orange-300 group">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-bold text-lg text-slate-800 group-hover:text-blue-600 transition-colors">GS Flight Navigation Transfer</h3>
+                        <i class="fas fa-external-link-alt text-slate-400 group-hover:text-blue-500"></i>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3 italic">Gaussian Splatting to Real World Flight Navigation Transfer with Liquid Networks</p>
+                    <p class="text-sm text-slate-600">将 <code>3DGS</code> 与四旋翼飞行动力学结合起来构建仿真器，并完成真实无人机视觉导航的 sim-to-real 迁移，是航空方向上非常直接的代表案例。</p>
+                </a>
+
+                <!-- Paper 2 -->
+                <a href="splatsim.html" class="paper-card block bg-white rounded-xl p-6 border border-slate-200 hover:border-orange-300 group">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-bold text-lg text-slate-800 group-hover:text-blue-600 transition-colors">SplatSim</h3>
+                        <i class="fas fa-external-link-alt text-slate-400 group-hover:text-blue-500"></i>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3 italic">Zero-Shot Sim2Real Transfer of RGB Manipulation Policies Using Gaussian Splatting</p>
+                    <p class="text-sm text-slate-600">说明 `3DGS` 可以直接作为降低视觉 sim-to-real gap 的桥梁。在真实世界零样本部署平均成功率达 86.25%。</p>
+                </a>
+                
+                <!-- Paper 3 -->
+                <a href="embodied_gaussian.html" class="paper-card block bg-white rounded-xl p-6 border border-slate-200 hover:border-orange-300 group">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-bold text-lg text-slate-800 group-hover:text-blue-600 transition-colors">Physically Embodied Gaussian Splatting</h3>
+                        <i class="fas fa-external-link-alt text-slate-400 group-hover:text-blue-500"></i>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3 italic">A Visually Learnt and Physically Grounded 3D Representation</p>
+                    <p class="text-sm text-slate-600">提出 Gaussian-Particle 双表示，用视觉误差修正粒子位置。说明高保真视觉表示如何进一步和物理建模结合。</p>
+                </a>
+
+                <!-- Paper 4 -->
+                <a href="real_is_sim.html" class="paper-card block bg-white rounded-xl p-6 border border-slate-200 hover:border-orange-300 group">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-bold text-lg text-slate-800 group-hover:text-blue-600 transition-colors">Real-is-Sim</h3>
+                        <i class="fas fa-external-link-alt text-slate-400 group-hover:text-blue-500"></i>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3 italic">Bridging the Sim-to-Real Gap with a Dynamic Digital Twin</p>
+                    <p class="text-sm text-slate-600">提出以动态数字孪生持续同步真实世界 (60Hz)，将复杂的策略部署问题转化为孪生同步问题。</p>
+                </a>
+
+                <!-- Paper 5 -->
+                <a href="rl_survey.html" class="paper-card block bg-white rounded-xl p-6 border border-slate-200 hover:border-orange-300 group">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-bold text-lg text-slate-800 group-hover:text-blue-600 transition-colors">RL Sim-to-Real Survey</h3>
+                        <i class="fas fa-external-link-alt text-slate-400 group-hover:text-blue-500"></i>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3 italic">A Survey of Sim-to-Real Methods in RL: Progress, Prospects and Challenges</p>
+                    <p class="text-sm text-slate-600">从 State / Action / Transition / Reward 的 MDP 角度系统梳理强化学习领域的 sim-to-real 方法。</p>
+                </a>
+
+                <!-- Paper 6 -->
+                <a href="aeroverse.html" class="paper-card block bg-white rounded-xl p-6 border border-slate-200 hover:border-orange-300 group">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-bold text-lg text-slate-800 group-hover:text-blue-600 transition-colors">AeroVerse</h3>
+                        <i class="fas fa-external-link-alt text-slate-400 group-hover:text-blue-500"></i>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3 italic">UAV-Agent Benchmark Suite for Aerospace Embodied World Models</p>
+                    <p class="text-sm text-slate-600">对航空具身任务做了清晰拆分（如 scene awareness, spatial reasoning 等），高度契合“感知-认知-动作”链条。</p>
+                </a>
+
+                <!-- Paper 7 -->
+                <a href="sim2sea.html" class="paper-card block bg-white rounded-xl p-6 border border-slate-200 hover:border-orange-300 group">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-bold text-lg text-slate-800 group-hover:text-blue-600 transition-colors">Sim2Sea</h3>
+                        <i class="fas fa-external-link-alt text-slate-400 group-hover:text-blue-500"></i>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3 italic">Sim-to-Real Policy Transfer for Maritime Vessel Navigation</p>
+                    <p class="text-sm text-slate-600">航海方向的直接案例，展示了仅靠仿真训练的策略如何在拥挤水域零样本部署到 17 吨无人船上。</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- Conclusion -->
+        <section class="mt-16 border-t border-slate-200 pt-12 text-center pb-12">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6">不追热词，做闭环</h2>
+            <div class="inline-block bg-slate-800 text-white font-mono px-6 py-3 rounded-lg shadow-xl text-lg md:text-xl">
+                高保真重构 <i class="fas fa-arrow-right mx-2 text-slate-400 text-sm"></i> 数字孪生 <i class="fas fa-arrow-right mx-2 text-slate-400 text-sm"></i> 世界模型 <i class="fas fa-arrow-right mx-2 text-slate-400 text-sm"></i> 在线交互闭环
+            </div>
+            <p class="max-w-2xl mx-auto mt-6 text-slate-600">
+                最有潜力开辟的新方向，不是直接追求抽象的“通用具身智能”，而是把空间感知能力继续做深，进一步发展成面向三航任务的高保真数字孪生、可预测世界模型和可在线纠偏的交互闭环。
+            </p>
+        </section>
+
+    </main>
+
+    <script>
+        function switchTab(evt, tabId) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active classes from all buttons
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('border-blue-500', 'text-blue-600', 'bg-white');
+                btn.classList.add('border-transparent', 'text-slate-500');
+            });
+            
+            // Show current tab content and activate button
+            document.getElementById(tabId).classList.add('active');
+            evt.currentTarget.classList.remove('border-transparent', 'text-slate-500');
+            evt.currentTarget.classList.add('border-blue-500', 'text-blue-600', 'bg-white');
+        }
+    </script>
+</body>
+</html>

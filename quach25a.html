@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaussian Splatting to Real World Flight Navigation Transfer with Liquid Networks</title>
+    <link rel="stylesheet" href="paper-common.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    </script>
+</head>
+<body>
+    <div class="paper-shell">
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> 返回主页</a>
+
+        <section class="hero">
+            <div class="hero-kicker"><i class="fas fa-helicopter"></i> 航空方向代表案例</div>
+            <h1 class="hero-title">Gaussian Splatting to Real World Flight Navigation Transfer with Liquid Networks</h1>
+            <p class="hero-subtitle">
+                这篇论文最值得关注的地方在于：它不再把 `3DGS` 只当作“好看的场景重建”，而是把它直接接入四旋翼飞行动力学仿真器，
+                用于训练真实可飞的视觉导航策略。
+            </p>
+            <div class="tag-row">
+                <span class="tag"><i class="fas fa-plane"></i> Aviation</span>
+                <span class="tag"><i class="fas fa-cubes"></i> 3DGS</span>
+                <span class="tag"><i class="fas fa-fan"></i> Flight Dynamics</span>
+                <span class="tag"><i class="fas fa-brain"></i> Liquid Networks</span>
+            </div>
+            <div class="takeaway">
+                一句话 takeaway：高保真视觉仿真 + 专门设计的示教轨迹 + 对时序扰动更稳的策略网络，可以把单场景里学到的飞行导航能力，直接迁移到真实室外飞行。
+            </div>
+            <div class="quick-grid">
+                <div class="quick-card">
+                    <div class="quick-label">它解决什么</div>
+                    <div class="quick-value">视觉导航里“仿真能飞、现实失效”的感知与分布失配问题。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">核心桥梁</div>
+                    <div class="quick-value">把 3DGS 场景表示和四旋翼动力学放进同一个仿真闭环。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">最强证据</div>
+                    <div class="quick-value">室内仿真训练，零样本上真实室外平台，无需再调参微调。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">对三航启发</div>
+                    <div class="quick-value">3DGS 可以成为“高保真任务环境”，而不只是离线重建资产。</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="page-grid">
+            <aside class="toc">
+                <h2>页面导航</h2>
+                <a href="#problem">1. 这篇论文要解决什么</a>
+                <a href="#overview">2. 核心思路与系统总览</a>
+                <a href="#mechanisms">3. 最值得看懂的机制</a>
+                <a href="#results">4. 实验结果说明了什么</a>
+                <a href="#implications">5. 对 sim-to-real 的意义</a>
+                <div class="source-link">
+                    <a href="#source">查看原论文与项目链接</a>
+                </div>
+            </aside>
+
+            <main class="content">
+                <section id="problem" class="section-card">
+                    <h2 class="section-title"><span class="section-index">1</span> 这篇论文要解决什么</h2>
+                    <p class="lead">
+                        无人机视觉导航的 sim-to-real 难点，不在于“有没有导航策略”，而在于现实中的画面分布、光照、纹理、背景复杂度与仿真差距太大，
+                        导致策略在模拟器中学会的是“仿真世界的视觉规律”，而不是“现实世界的导航能力”。
+                    </p>
+                    <p>
+                        传统飞行仿真往往在动力学上足够强，但视觉层面不够逼真；而单纯的照片级重建又缺少飞行动力学和闭环控制环境。这篇论文的目标，
+                        就是把这两者连起来：既保留四旋翼飞行器的物理控制特性，又让策略看到的第一视角画面足够接近真实世界。
+                    </p>
+                    <ul>
+                        <li>问题不是“能不能飞”，而是“能否靠视觉在现实中稳定飞”。</li>
+                        <li>作者关注的不是大飞机飞行员模拟，而是四旋翼/无人机的视觉导航与迁移。</li>
+                        <li>他们想验证：一个高保真场景、配合合适的数据设计，是否足够支撑零样本迁移。</li>
+                    </ul>
+                </section>
+
+                <section id="overview" class="section-card">
+                    <h2 class="section-title"><span class="section-index">2</span> 核心思路与系统总览</h2>
+                    <div class="two-col">
+                        <div class="figure-panel">
+                            <h3>方法流程图（重绘）</h3>
+                            <div class="mt-4 p-4 bg-white rounded-xl border border-slate-100 shadow-sm">
+                                <div class="flex flex-col space-y-3 relative">
+                                    <!-- 连接线 (背景) -->
+                                    <div class="absolute left-6 top-6 bottom-6 w-0.5 bg-blue-200 z-0"></div>
+                                    
+                                    <!-- 节点 1 -->
+                                    <div class="relative z-10 flex items-center group">
+                                        <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-xl border-4 border-white shadow-sm transition-transform group-hover:scale-110">
+                                            <i class="fas fa-camera"></i>
+                                        </div>
+                                        <div class="ml-4 flex-1 bg-gradient-to-r from-slate-50 to-white p-3 rounded-lg border border-slate-200 shadow-sm">
+                                            <div class="font-bold text-slate-800 text-sm">1. 场景输入</div>
+                                            <div class="text-xs text-slate-500 mt-1">真实或高保真室内场景</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 节点 2 -->
+                                    <div class="relative z-10 flex items-center group">
+                                        <div class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 text-xl border-4 border-white shadow-sm transition-transform group-hover:scale-110">
+                                            <i class="fas fa-cubes"></i>
+                                        </div>
+                                        <div class="ml-4 flex-1 bg-gradient-to-r from-slate-50 to-white p-3 rounded-lg border border-slate-200 shadow-sm">
+                                            <div class="font-bold text-slate-800 text-sm">2. 环境表示与仿真</div>
+                                            <div class="text-xs text-slate-500 mt-1">3DGS 场景表示 + 四旋翼动力学仿真器</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 节点 3 -->
+                                    <div class="relative z-10 flex items-center group">
+                                        <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 text-xl border-4 border-white shadow-sm transition-transform group-hover:scale-110">
+                                            <i class="fas fa-route"></i>
+                                        </div>
+                                        <div class="ml-4 flex-1 bg-gradient-to-r from-slate-50 to-white p-3 rounded-lg border border-slate-200 shadow-sm">
+                                            <div class="font-bold text-slate-800 text-sm">3. 轨迹设计</div>
+                                            <div class="text-xs text-slate-500 mt-1">Approach / Turn 示教轨迹 (包含恢复动作)</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 节点 4 -->
+                                    <div class="relative z-10 flex items-center group">
+                                        <div class="w-12 h-12 rounded-full bg-pink-100 flex items-center justify-center text-pink-600 text-xl border-4 border-white shadow-sm transition-transform group-hover:scale-110">
+                                            <i class="fas fa-brain"></i>
+                                        </div>
+                                        <div class="ml-4 flex-1 bg-gradient-to-r from-slate-50 to-white p-3 rounded-lg border border-slate-200 shadow-sm">
+                                            <div class="font-bold text-slate-800 text-sm">4. 策略训练</div>
+                                            <div class="text-xs text-slate-500 mt-1">抗时序扰动的 Liquid Network 策略</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 节点 5 -->
+                                    <div class="relative z-10 flex items-center group">
+                                        <div class="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 text-xl border-4 border-white shadow-sm transition-transform group-hover:scale-110">
+                                            <i class="fas fa-plane-departure"></i>
+                                        </div>
+                                        <div class="ml-4 flex-1 bg-gradient-to-r from-emerald-50 to-white p-3 rounded-lg border border-emerald-200 shadow-sm">
+                                            <div class="font-bold text-emerald-800 text-sm">5. 零样本迁移</div>
+                                            <div class="text-xs text-emerald-600 mt-1">直接部署到真实室外多步导航</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="caption">这张图对应原论文最核心的设计：不是单独优化场景，也不是单独改网络，而是把场景、动力学、示教和策略联合成一条迁移链路。</p>
+                        </div>
+                        <div class="mini-card">
+                            <h3>怎么看原论文的图</h3>
+                            <p>
+                                建议优先对照原论文的总 pipeline 图和飞行结果图来看。这两类图分别回答两个问题：
+                            </p>
+                            <ul>
+                                <li>系统是怎么把 `3DGS` 场景、动力学和策略训练接起来的；</li>
+                                <li>它到底有没有从室内仿真跨到真实室外环境。</li>
+                            </ul>
+                            <div class="callout">
+                                真正关键的不是“画面更真”本身，而是“画面更真以后，策略是否能学到可迁移的导航规律”。
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="mechanisms" class="section-card">
+                    <h2 class="section-title"><span class="section-index">3</span> 最值得看懂的 3 个关键机制</h2>
+                    <div class="card-grid">
+                        <article class="mini-card">
+                            <h3>机制一：3DGS 不再只是静态重建</h3>
+                            <p>
+                                作者把 `3DGS` 当作飞行第一视角的高保真环境表示。这样做的价值在于，策略看到的纹理、反光、结构边界与真实场景更接近，
+                                从一开始就减少了视觉 domain gap。
+                            </p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>机制二：示教轨迹设计影响恢复能力</h3>
+                            <p>
+                                论文并不是随便收集演示，而是重点设计了 `approach + turn` 这类轨迹，让训练数据里自然包含接近目标、转弯修正、
+                                偏差恢复等情况。结果是策略学到的不只是“沿一条标准路线飞”，而是“飞偏了也能拉回来”。
+                            </p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>机制三：Liquid Networks 适合真实飞行节奏</h3>
+                            <p>
+                                这类网络对时间采样变化、动态扰动和分布外情况更稳。飞行平台常见的相机帧率抖动、控制回路不一致、外界扰动，
+                                都会让普通视觉策略掉得很快，而 Liquid Networks 在这里承担的是“把仿真里学到的时序结构带进现实”的角色。
+                            </p>
+                        </article>
+                    </div>
+                    <div class="insight-box" style="margin-top:16px;">
+                        <h3>为什么这三个机制必须一起看</h3>
+                        <p>
+                            如果只有 `3DGS` 而没有飞行动力学，那只是好看的场景；如果只有动力学而没有专门设计的数据分布，策略仍可能只会在理想轨迹上飞；
+                            如果网络本身对时序扰动不稳，最终还是会在真实机载系统上掉性能。论文的贡献就在于把这三块组合成完整栈。
+                        </p>
+                    </div>
+                </section>
+
+                <section id="results" class="section-card">
+                    <h2 class="section-title"><span class="section-index">4</span> 实验结果说明了什么</h2>
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-value">1</div>
+                            <div class="metric-label">训练主场景</div>
+                            <div class="metric-note">核心展示强调单个高保真仿真场景也能学出可迁移能力。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">额外微调</div>
+                            <div class="metric-note">目标是零样本上真机，而不是靠部署后再补训练。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">2</div>
+                            <div class="metric-label">环境跨越</div>
+                            <div class="metric-note">从仿真室内一路过桥到真实室外，分布变化非常明显。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">OOD</div>
+                            <div class="metric-label">泛化关注点</div>
+                            <div class="metric-note">作者特别强调对环境变化与物理变化的稳健性。</div>
+                        </div>
+                    </div>
+                    <p>
+                        这篇论文最有说服力的地方，不是某个单独的数字，而是它展示了一个完整的迁移故事：在高度写实的室内飞行仿真里训练，
+                        然后直接迁移到真实室外硬件平台，并且还能在明显偏离训练环境的情况下维持行为。
+                    </p>
+                    <details>
+                        <summary>怎么理解它的结果边界</summary>
+                        <p>
+                            这并不等于“3DGS 已经解决了所有航空 sim-to-real 问题”。它更准确地证明了：在视觉导航任务里，如果环境表示足够逼真，
+                            数据分布设计得足够好，再配合适合时序扰动的策略模型，零样本迁移是可以做到的。
+                        </p>
+                    </details>
+                </section>
+
+                <section id="implications" class="section-card">
+                    <h2 class="section-title"><span class="section-index">5</span> 这篇论文对 sim-to-real / 三航方向意味着什么</h2>
+                    <p>
+                        对我们自己的讨论来说，这篇论文的重要性在于它回答了一个很具体的问题：`3DGS` 能不能进入真正的控制闭环？
+                        它给出的答案是肯定的，至少在无人机视觉导航上已经开始成立。
+                    </p>
+                    <div class="compare-grid" style="margin:16px 0;">
+                        <div class="compare-card">
+                            <h3>过去</h3>
+                            <p>`3DGS` 更像重建或新视角渲染工具，主要服务感知与展示。</p>
+                        </div>
+                        <div class="compare-card">
+                            <h3>这篇论文</h3>
+                            <p>把 `3DGS` 放进飞行动力学仿真和策略训练链路，直接服务迁移。</p>
+                        </div>
+                        <div class="compare-card">
+                            <h3>对三航的启发</h3>
+                            <p>未来可以继续把 `3DGS` 与更复杂的气动、水动、传感器和世界模型结合起来。</p>
+                        </div>
+                    </div>
+                    <details>
+                        <summary>这篇论文最适合放到你们组讨论里的哪一点</summary>
+                        <p>
+                            它特别适合作为“航空方向上，3DGS 已经开始从重构走向飞行仿真与策略迁移”的代表案例。也就是说，`3DGS` 在三航里不一定只用来做场景建模，
+                            还可以成为数字孪生与控制学习之间的桥梁。
+                        </p>
+                    </details>
+                    <details>
+                        <summary>它还没有覆盖什么</summary>
+                        <p>
+                            这篇工作仍主要面向四旋翼视觉导航，不是完整的航空工业级飞行模拟器；对复杂气动、恶劣天气、传感器失效和多机协同等问题，
+                            还需要更系统的动力学与任务建模。
+                        </p>
+                    </details>
+                </section>
+
+                <section id="source" class="section-card">
+                    <h2 class="section-title"><span class="section-index">6</span> 原论文与延伸阅读</h2>
+                    <p>如果要进一步深读，建议先看原论文的系统总览图，再看真实飞行结果图，最后回到方法部分理解示教设计和 Liquid Networks 的角色。</p>
+                    <a class="footer-link" href="https://proceedings.mlr.press/v270/quach25a.html" target="_blank">
+                        <i class="fas fa-external-link-alt"></i>
+                        打开原论文页面
+                    </a>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

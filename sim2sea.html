@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sim2Sea: Sim-to-Real Policy Transfer for Maritime Vessel Navigation in Congested Waters</title>
+    <link rel="stylesheet" href="paper-common.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    </script>
+</head>
+<body>
+    <div class="paper-shell">
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> 返回主页</a>
+
+        <section class="hero">
+            <div class="hero-kicker"><i class="fas fa-ship"></i> 航海方向代表案例</div>
+            <h1 class="hero-title">Sim2Sea: Sim-to-Real Policy Transfer for Maritime Vessel Navigation in Congested Waters</h1>
+            <p class="hero-subtitle">
+                这篇论文很适合说明海上 sim-to-real 为什么比常规导航更难：不仅有复杂动力学和拥挤交互，还有多模态异步观测、
+                巨大惯性、控制延迟以及极高的安全约束。
+            </p>
+            <div class="tag-row">
+                <span class="tag"><i class="fas fa-water"></i> Maritime</span>
+                <span class="tag"><i class="fas fa-gpu"></i> Parallel Simulator</span>
+                <span class="tag"><i class="fas fa-route"></i> Dual-stream Policy</span>
+                <span class="tag"><i class="fas fa-shield"></i> VO-guided Safety</span>
+            </div>
+            <div class="takeaway">
+                一句话 takeaway：Sim2Sea 证明海上 sim-to-real 不是只靠“更真实的仿真”，而是要把动力学建模、时空策略、安全先验和领域随机化一起设计，才能零样本上实船。
+            </div>
+            <div class="quick-grid">
+                <div class="quick-card">
+                    <div class="quick-label">它解决什么</div>
+                    <div class="quick-value">拥挤近岸水域中真实部署困难、风险高、试错代价大的自主航行问题。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">核心结构</div>
+                    <div class="quick-value">GPU 并行海事仿真器 + 双流时空策略 + VO 引导动作屏蔽。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">最强证据</div>
+                    <div class="quick-value">纯仿真训练后，在 17 吨无人船上实现零样本部署。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">对讨论的意义</div>
+                    <div class="quick-value">它说明“交互闭环”在海上尤其要把安全先验纳入策略设计。</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="page-grid">
+            <aside class="toc">
+                <h2>页面导航</h2>
+                <a href="#problem">1. 这篇论文要解决什么</a>
+                <a href="#overview">2. 核心思路与系统总览</a>
+                <a href="#mechanisms">3. 最值得看懂的机制</a>
+                <a href="#results">4. 实验结果说明了什么</a>
+                <a href="#implications">5. 对 sim-to-real 的意义</a>
+                <div class="source-link">
+                    <a href="#source">查看原论文与延伸阅读</a>
+                </div>
+            </aside>
+
+            <main class="content">
+                <section id="problem" class="section-card">
+                    <h2 class="section-title"><span class="section-index">1</span> 这篇论文要解决什么</h2>
+                    <p class="lead">
+                        海上拥挤水域的导航，和室内机器人或普通地面导航不是一个难度层级。船只惯性大、转向慢，水流和环境扰动强，
+                        同时还要面对多船动态交互、港口与海岸线等静态障碍，以及真实部署几乎不能“撞了再学”的安全压力。
+                    </p>
+                    <p>
+                        因此，Sim2Sea 试图解决的不是抽象的“船会不会开”，而是：能否用可大规模训练的高性能海事仿真器，在强安全约束下学到
+                        一个既能理解时空动态、又能真的在实船上用的策略。
+                    </p>
+                </section>
+
+                <section id="overview" class="section-card">
+                    <h2 class="section-title"><span class="section-index">2</span> 核心思路与系统总览</h2>
+                    <div class="two-col">
+                        <div class="figure-panel">
+                            <h3>Sim2Sea 框架图（重绘）</h3>
+                            <div class="mt-4 p-5 bg-white rounded-xl border border-slate-200 shadow-sm">
+                                <div class="flex flex-col gap-5">
+                                    <!-- Top Box: Simulator -->
+                                    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-lg p-4 text-white text-center shadow-md relative">
+                                        <div class="absolute -right-2 -top-2 bg-yellow-400 text-yellow-900 text-[10px] font-bold px-2 py-1 rounded shadow-sm transform rotate-12">高并发</div>
+                                        <div class="text-2xl mb-1"><i class="fas fa-server"></i></div>
+                                        <div class="font-bold">GPU 并行海事仿真器</div>
+                                        <div class="text-xs text-blue-100 mt-1 opacity-90">提供连续动力学与障碍交互数据</div>
+                                    </div>
+
+                                    <div class="flex justify-around px-8 text-slate-300">
+                                        <i class="fas fa-arrow-down"></i>
+                                        <i class="fas fa-arrow-down"></i>
+                                    </div>
+
+                                    <!-- Middle Box: Policy -->
+                                    <div class="border-2 border-dashed border-purple-300 rounded-xl p-4 relative bg-purple-50/30">
+                                        <div class="absolute -top-3 left-4 bg-white text-purple-600 text-xs font-bold px-2 border border-purple-200 rounded">双流时空策略</div>
+                                        <div class="flex gap-4">
+                                            <div class="flex-1 bg-white p-3 rounded shadow-sm border border-slate-100 text-center">
+                                                <div class="text-purple-500 mb-1"><i class="fas fa-history"></i></div>
+                                                <div class="text-sm font-bold text-slate-800">历史时序分支</div>
+                                                <div class="text-[10px] text-slate-500 mt-1">处理船舶巨大惯性</div>
+                                            </div>
+                                            <div class="flex-1 bg-white p-3 rounded shadow-sm border border-slate-100 text-center">
+                                                <div class="text-purple-500 mb-1"><i class="fas fa-layer-group"></i></div>
+                                                <div class="text-sm font-bold text-slate-800">BEV 空间分支</div>
+                                                <div class="text-[10px] text-slate-500 mt-1">融合雷达/海图多模态</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex justify-center text-slate-300">
+                                        <i class="fas fa-arrow-down"></i>
+                                    </div>
+
+                                    <!-- Bottom Boxes: Safety & Real -->
+                                    <div class="flex items-stretch gap-4">
+                                        <div class="flex-1 bg-red-50 border border-red-200 rounded-lg p-3 text-center relative">
+                                            <div class="text-red-500 mb-1"><i class="fas fa-shield-alt text-xl"></i></div>
+                                            <div class="font-bold text-red-800 text-sm">VO 引导动作屏蔽</div>
+                                            <div class="text-[10px] text-red-600 mt-1">显式裁掉危险碰撞动作</div>
+                                            <!-- Right pointing arrow overlay -->
+                                            <div class="absolute -right-3 top-1/2 -translate-y-1/2 text-slate-300 z-10 bg-white rounded-full">
+                                                <i class="fas fa-chevron-right text-sm"></i>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="flex-1 bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-center flex flex-col justify-center">
+                                            <div class="text-emerald-600 mb-1"><i class="fas fa-ship text-2xl"></i></div>
+                                            <div class="font-bold text-emerald-800 text-sm">17 吨实船部署</div>
+                                            <div class="text-[10px] text-emerald-600 mt-1">零样本 + 领域随机化</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="caption mt-4">这张图强调作者的三段式方案：仿真器、策略网络和 sim-to-real bridge 不是分散设计，而是协同设计。</p>
+                        </div>
+                        <div class="mini-card">
+                            <h3>怎么看原论文的图</h3>
+                            <p>
+                                Figure 1 是最关键的总览图；另外值得看 Mini Coastline / Mini Port 场景图和实船结果图，因为它们最直观地说明了环境复杂度与真实性。
+                            </p>
+                            <div class="callout">
+                                这篇论文的亮点不只是“海上也能 RL”，而是它把安全先验显式地嵌入了策略输出空间。
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="mechanisms" class="section-card">
+                    <h2 class="section-title"><span class="section-index">3</span> 最值得看懂的 3 个关键机制</h2>
+                    <div class="card-grid">
+                        <article class="mini-card">
+                            <h3>机制一：GPU 并行海事仿真器</h3>
+                            <p>
+                                作者没有直接借用慢速的传统海事模拟器，而是围绕 RL 训练需求重新做了高并行环境，支持真实船舶动力学和连续时间安全检查。
+                                这保证了策略能在足够大的样本规模上训练。
+                            </p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>机制二：双流时空策略</h3>
+                            <p>
+                                一条分支处理历史序列和动力学惯性，另一条分支处理来自 `AIS / radar / chart` 的 BEV 空间布局。这样策略既懂“眼前局势”，
+                                也懂“船不是想转就能立刻转”。
+                            </p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>机制三：VO 引导动作屏蔽</h3>
+                            <p>
+                                作者没有把安全完全交给 reward learning，而是显式使用 Velocity Obstacles 结构，把明显危险的动作先从输出空间里裁掉。
+                                这在安全敏感任务里非常实用。
+                            </p>
+                        </article>
+                    </div>
+                    <div class="insight-box" style="margin-top:16px;">
+                        <h3>为什么三者必须一起设计</h3>
+                        <p>
+                            只有高保真仿真，没有安全约束，真实部署仍可能危险；只有安全规则，没有时空策略，又容易过度保守；只有时空策略，没有并行仿真，训练效率不够。
+                            Sim2Sea 的贡献就在于把三者整合起来。
+                        </p>
+                    </div>
+                </section>
+
+                <section id="results" class="section-card">
+                    <h2 class="section-title"><span class="section-index">4</span> 实验结果说明了什么</h2>
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-value">17 吨</div>
+                            <div class="metric-label">实船规模</div>
+                            <div class="metric-note">不是实验室玩具船，而是真实尺度的无人水面舰艇。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">1024x64</div>
+                            <div class="metric-label">并行仿真规模</div>
+                            <div class="metric-note">1024 个环境、每个 64 个 agent，用于大规模 RL 训练。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">700x+</div>
+                            <div class="metric-label">A100 加速优势</div>
+                            <div class="metric-note">相对最慢 CPU 基线的量级提升，支撑海量训练。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">Zero-shot</div>
+                            <div class="metric-label">现实部署方式</div>
+                            <div class="metric-note">纯仿真训练后直接上实船，强调过桥能力。</div>
+                        </div>
+                    </div>
+                    <p>
+                        这些结果说明，海上 sim-to-real 的关键并不只是把海面渲染得更像，而是同时处理好多模态感知、船舶惯性、安全规则和随机化鲁棒性。
+                        这比一般的视觉迁移更接近“完整交互系统”的难度。
+                    </p>
+                    <details>
+                        <summary>为什么 17 吨实船特别重要</summary>
+                        <p>
+                            因为很多 sim-to-real 结果只停留在小尺度平台或受控环境里，而大尺度实船意味着动力学复杂度、安全要求和部署可信度都明显更高。
+                        </p>
+                    </details>
+                </section>
+
+                <section id="implications" class="section-card">
+                    <h2 class="section-title"><span class="section-index">5</span> 这篇论文对 sim-to-real / 三航方向意味着什么</h2>
+                    <p>
+                        对你们的主题来说，Sim2Sea 是一个很好的“交互层”案例。它说明真实系统里的闭环，不只是 perception 和 world model，
+                        还必须把安全先验、控制约束和部署中的风险控制一起纳入设计。
+                    </p>
+                    <div class="compare-grid" style="margin:16px 0;">
+                        <div class="compare-card">
+                            <h3>只做更真仿真</h3>
+                            <p>可能改善输入分布，但不保证动作仍然安全。</p>
+                        </div>
+                        <div class="compare-card">
+                            <h3>只做更强策略</h3>
+                            <p>可能会学到激进动作，真实部署代价过高。</p>
+                        </div>
+                        <div class="compare-card">
+                            <h3>Sim2Sea 思路</h3>
+                            <p>仿真、策略、安全先验和随机化一起过桥。</p>
+                        </div>
+                    </div>
+                    <details>
+                        <summary>这篇论文最适合你们讨论的哪一段</summary>
+                        <p>
+                            它特别适合“交互闭环”那一段，因为它强调的已经不是看见世界，而是如何在真实复杂环境里持续做出安全动作。
+                        </p>
+                    </details>
+                    <details>
+                        <summary>它的边界在哪里</summary>
+                        <p>
+                            它更偏航行控制与决策，不是以高保真视觉重建为核心；但正因为如此，它能提醒我们 sim-to-real 最终一定会走到安全闭环问题上。
+                        </p>
+                    </details>
+                </section>
+
+                <section id="source" class="section-card">
+                    <h2 class="section-title"><span class="section-index">6</span> 原论文与延伸阅读</h2>
+                    <p>建议阅读顺序：先看总览图，再看双流策略和 VO 动作屏蔽，最后看并行仿真和实船实验结果。</p>
+                    <a class="footer-link" href="https://arxiv.org/abs/2603.04057" target="_blank">
+                        <i class="fas fa-external-link-alt"></i>
+                        打开原论文页面
+                    </a>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

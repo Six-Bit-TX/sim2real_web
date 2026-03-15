@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroVerse: UAV-Agent Benchmark Suite for Simulating, Pre-training, Finetuning, and Evaluating Aerospace Embodied World Models</title>
+    <link rel="stylesheet" href="paper-common.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    </script>
+</head>
+<body>
+    <div class="paper-shell">
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> 返回主页</a>
+
+        <section class="hero">
+            <div class="hero-kicker"><i class="fas fa-drone"></i> 航空 benchmark / 任务地图页</div>
+            <h1 class="hero-title">AeroVerse: UAV-Agent Benchmark Suite</h1>
+            <p class="hero-subtitle">
+                AeroVerse 的重点不只是做了一个 UAV 模型，而是第一次把“航空具身世界模型”需要什么样的仿真平台、数据、任务和评测，
+                系统性地串成了一整套 benchmark。
+            </p>
+            <div class="tag-row">
+                <span class="tag"><i class="fas fa-layer-group"></i> Benchmark</span>
+                <span class="tag"><i class="fas fa-city"></i> Urban UAV Scenes</span>
+                <span class="tag"><i class="fas fa-road"></i> 5 Task Chain</span>
+                <span class="tag"><i class="fas fa-brain"></i> SkyAgentX</span>
+            </div>
+            <div class="takeaway">
+                一句话 takeaway：AeroVerse 的价值不只是一个 UAV 智能体，而是第一次把无人机场景下的“感知-推理-导航-规划-决策”训练与评测流程系统化。
+            </div>
+            <div class="quick-grid">
+                <div class="quick-card">
+                    <div class="quick-label">它解决什么</div>
+                    <div class="quick-value">地面机器人 benchmark 很多，但 UAV/航空具身世界模型缺少系统化基准。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">核心结构</div>
+                    <div class="quick-value">AeroSimulator + 真实/虚拟预训练数据 + 五类任务数据 + 自动评测。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">最强证据</div>
+                    <div class="quick-value">SkyAgentX 在四项核心任务上平均提升 8.52%。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">对讨论的意义</div>
+                    <div class="quick-value">它把航空方向的“感知-认知-动作”链条定义得很清楚。</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="page-grid">
+            <aside class="toc">
+                <h2>页面导航</h2>
+                <a href="#problem">1. 这篇论文要解决什么</a>
+                <a href="#overview">2. 核心思路与系统总览</a>
+                <a href="#mechanisms">3. 最值得看懂的机制</a>
+                <a href="#results">4. 实验结果说明了什么</a>
+                <a href="#implications">5. 对 sim-to-real 的意义</a>
+                <div class="source-link">
+                    <a href="#source">查看原论文与延伸阅读</a>
+                </div>
+            </aside>
+
+            <main class="content">
+                <section id="problem" class="section-card">
+                    <h2 class="section-title"><span class="section-index">1</span> 这篇论文要解决什么</h2>
+                    <p class="lead">
+                        无人机智能体和地面机器人不同，它面对的是大尺度三维空间、局部可观测、姿态变化剧烈和长距离导航任务。
+                        但过去的具身 benchmark 大多聚焦室内地面场景，这让航空方向长期缺乏合适的数据和评测基准。
+                    </p>
+                    <p>
+                        AeroVerse 的目标，是给无人机 world model 一套完整的“训练与评测生态”：既有仿真器，也有真实/虚拟预训练数据，
+                        还有清晰定义的下游任务和自动评测方式。
+                    </p>
+                </section>
+
+                <section id="overview" class="section-card">
+                    <h2 class="section-title"><span class="section-index">2</span> 核心思路与系统总览</h2>
+                    <div class="two-col">
+                        <div class="figure-panel">
+                            <h3>AeroVerse 结构图（重绘）</h3>
+                            <div class="mt-4 p-5 bg-gradient-to-b from-slate-50 to-slate-100 rounded-xl border border-slate-200 shadow-sm">
+                                <div class="flex flex-col gap-4">
+                                    <!-- Top Layer: Data & Sim -->
+                                    <div class="flex gap-4">
+                                        <div class="flex-1 bg-white border border-blue-200 rounded-lg p-3 text-center shadow-sm relative overflow-hidden group">
+                                            <div class="absolute inset-0 bg-blue-50 transform -translate-x-full group-hover:translate-x-0 transition-transform"></div>
+                                            <div class="relative z-10 text-blue-600 mb-1"><i class="fas fa-desktop text-xl"></i></div>
+                                            <div class="relative z-10 font-bold text-slate-800 text-sm">AeroSimulator</div>
+                                            <div class="relative z-10 text-[10px] text-slate-500 mt-0.5">4大城市场景仿真</div>
+                                        </div>
+                                        <div class="flex-1 bg-white border border-indigo-200 rounded-lg p-3 text-center shadow-sm relative overflow-hidden group">
+                                            <div class="absolute inset-0 bg-indigo-50 transform translate-x-full group-hover:translate-x-0 transition-transform"></div>
+                                            <div class="relative z-10 text-indigo-600 mb-1"><i class="fas fa-database text-xl"></i></div>
+                                            <div class="relative z-10 font-bold text-slate-800 text-sm">预训练数据</div>
+                                            <div class="relative z-10 text-[10px] text-slate-500 mt-0.5">真实/虚拟双底座</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Arrow Down -->
+                                    <div class="flex justify-center text-slate-300">
+                                        <i class="fas fa-chevron-down"></i>
+                                    </div>
+                                    
+                                    <!-- Middle Layer: Tasks (Chain) -->
+                                    <div class="bg-white border-2 border-purple-200 rounded-lg p-4 shadow-sm relative">
+                                        <div class="absolute -top-3 left-4 bg-purple-100 text-purple-700 text-[10px] font-bold px-2 py-0.5 rounded-full">五类递进任务</div>
+                                        <div class="flex items-center justify-between mt-2">
+                                            <div class="text-center w-1/5">
+                                                <div class="w-8 h-8 mx-auto bg-purple-50 text-purple-600 rounded-full flex items-center justify-center text-sm mb-1"><i class="fas fa-eye"></i></div>
+                                                <div class="text-[10px] font-bold text-slate-700 leading-tight">感知<br>Awareness</div>
+                                            </div>
+                                            <div class="text-purple-200 text-xs"><i class="fas fa-arrow-right"></i></div>
+                                            <div class="text-center w-1/5">
+                                                <div class="w-8 h-8 mx-auto bg-purple-50 text-purple-600 rounded-full flex items-center justify-center text-sm mb-1"><i class="fas fa-brain"></i></div>
+                                                <div class="text-[10px] font-bold text-slate-700 leading-tight">推理<br>Reasoning</div>
+                                            </div>
+                                            <div class="text-purple-200 text-xs"><i class="fas fa-arrow-right"></i></div>
+                                            <div class="text-center w-1/5">
+                                                <div class="w-8 h-8 mx-auto bg-purple-50 text-purple-600 rounded-full flex items-center justify-center text-sm mb-1"><i class="fas fa-map-marked-alt"></i></div>
+                                                <div class="text-[10px] font-bold text-slate-700 leading-tight">导航<br>Nav</div>
+                                            </div>
+                                            <div class="text-purple-200 text-xs"><i class="fas fa-arrow-right"></i></div>
+                                            <div class="text-center w-1/5">
+                                                <div class="w-8 h-8 mx-auto bg-purple-50 text-purple-600 rounded-full flex items-center justify-center text-sm mb-1"><i class="fas fa-tasks"></i></div>
+                                                <div class="text-[10px] font-bold text-slate-700 leading-tight">规划<br>Plan</div>
+                                            </div>
+                                            <div class="text-purple-200 text-xs"><i class="fas fa-arrow-right"></i></div>
+                                            <div class="text-center w-1/5">
+                                                <div class="w-8 h-8 mx-auto bg-purple-50 text-purple-600 rounded-full flex items-center justify-center text-sm mb-1"><i class="fas fa-gamepad"></i></div>
+                                                <div class="text-[10px] font-bold text-slate-700 leading-tight">决策<br>Decision</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Arrow Down -->
+                                    <div class="flex justify-center text-slate-300">
+                                        <i class="fas fa-chevron-down"></i>
+                                    </div>
+                                    
+                                    <!-- Bottom Layer: Model & Eval -->
+                                    <div class="flex gap-4">
+                                        <div class="flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-lg p-3 text-center shadow-md">
+                                            <div class="mb-1"><i class="fas fa-microchip text-xl"></i></div>
+                                            <div class="font-bold text-sm">SkyAgentX 模型</div>
+                                            <div class="text-[10px] text-emerald-100 mt-0.5">航空版 CoT + 课程学习</div>
+                                        </div>
+                                        <div class="flex-1 bg-white border border-emerald-200 rounded-lg p-3 text-center shadow-sm">
+                                            <div class="text-emerald-600 mb-1"><i class="fas fa-chart-bar text-xl"></i></div>
+                                            <div class="font-bold text-slate-800 text-sm">SkyAgent-Eval</div>
+                                            <div class="text-[10px] text-slate-500 mt-0.5">GPT-4 自动化评测体系</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="caption mt-4">这张图最想强调的是：AeroVerse 不是单数据集，而是一整条“仿真-数据-任务-模型-评测”的链路。</p>
+                        </div>
+                        <div class="mini-card">
+                            <h3>怎么看原论文的图</h3>
+                            <p>
+                                Figure 1 值得先看，因为它把整个 benchmark suite 串起来了；Figure 2/3 值得后看，因为它们分别定义任务链和仿真环境。
+                            </p>
+                            <div class="callout">
+                                这篇论文的最大价值是“定义问题”，不是某一处单独算法技巧。
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="mechanisms" class="section-card">
+                    <h2 class="section-title"><span class="section-index">3</span> 最值得看懂的 3 个关键机制</h2>
+                    <div class="card-grid">
+                        <article class="mini-card">
+                            <h3>机制一：先补齐 UAV 数据与仿真底座</h3>
+                            <p>
+                                作者一边构建 `AerialAgent-Ego15k` 和 `CyberAgent-Ego500k` 这类真实/虚拟预训练数据，一边搭建 `AeroSimulator`，
+                                让无人机 world model 既有现实底座，也有规模化训练底座。
+                            </p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>机制二：把任务定义成递进链</h3>
+                            <p>
+                                五类任务从 `scene awareness` 到 `motion decision` 不是并列堆任务，而是一条明显的能力递进链：
+                                先看见，再推理，再探索，再规划，最后做动作。
+                            </p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>机制三：SkyAgentX 强调航空版 CoT</h3>
+                            <p>
+                                论文提出的 SkyAgentX 并不是简单换个 backbone，而是通过航空版 chain-of-thought 和多任务课程学习，
+                                让模型逐步适应更复杂的 UAV 任务需求。
+                            </p>
+                        </article>
+                    </div>
+                    <div class="compare-grid" style="margin-top:16px;">
+                        <div class="compare-card">
+                            <h3>Scene Awareness</h3>
+                            <p>看见环境里有什么，以及它们长什么样。</p>
+                        </div>
+                        <div class="compare-card">
+                            <h3>Spatial Reasoning</h3>
+                            <p>理解三维空间关系、姿态、意图和反事实。</p>
+                        </div>
+                        <div class="compare-card">
+                            <h3>Motion Decision</h3>
+                            <p>最终输出完整动作序列，形成闭环决策。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="results" class="section-card">
+                    <h2 class="section-title"><span class="section-index">4</span> 实验结果说明了什么</h2>
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-value">5</div>
+                            <div class="metric-label">下游任务</div>
+                            <div class="metric-note">从感知到动作的完整任务链，而不是单点测评。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">4</div>
+                            <div class="metric-label">城市场景</div>
+                            <div class="metric-note">Shanghai、Shenzhen、School、Residence。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">500K</div>
+                            <div class="metric-label">虚拟对齐数据</div>
+                            <div class="metric-note">CyberAgent-Ego500k 构成大规模预训练底座。</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">+8.52%</div>
+                            <div class="metric-label">平均提升</div>
+                            <div class="metric-note">SkyAgentX 在四项核心任务上优于已有方法。</div>
+                        </div>
+                    </div>
+                    <p>
+                        这些结果说明，航空方向真正缺的不是“再来一个更大的模型”，而是成体系的数据、任务和评测定义。
+                        AeroVerse 的贡献就在于先把舞台搭起来。
+                    </p>
+                    <details>
+                        <summary>为什么这篇论文和你们组讨论高度相关</summary>
+                        <p>
+                            因为它把“感知-认知-交互”这条链几乎直接落成了任务定义。你们完全可以用它来映射：组里已经擅长哪一段，下一步想向哪一段推进。
+                        </p>
+                    </details>
+                </section>
+
+                <section id="implications" class="section-card">
+                    <h2 class="section-title"><span class="section-index">5</span> 这篇论文对 sim-to-real / 三航方向意味着什么</h2>
+                    <p>
+                        AeroVerse 本身不是一篇纯 sim-to-real 算法论文，但它的意义非常直接：如果航空方向想真正形成 world model 路线，
+                        就必须先有适合 UAV 的训练和评测体系，而不能一直借用地面机器人范式。
+                    </p>
+                    <div class="insight-box" style="margin:16px 0;">
+                        <h3>对三航最直接的启发</h3>
+                        <p>
+                            你们完全可以借鉴它的方法论：先定义任务链，再考虑表示、世界模型和闭环控制分别落在哪一层，而不是先追某个热门名词。
+                        </p>
+                    </div>
+                    <details>
+                        <summary>它的边界在哪里</summary>
+                        <p>
+                            AeroVerse 更像“平台与任务定义”，不是直接解决所有过桥问题；但没有这种平台，后续的 sim-to-real 研究就很难形成可比较、可累积的成果。
+                        </p>
+                    </details>
+                </section>
+
+                <section id="source" class="section-card">
+                    <h2 class="section-title"><span class="section-index">6</span> 原论文与延伸阅读</h2>
+                    <p>建议先看 benchmark suite 总览图，再看五类任务图，最后再看 SkyAgentX 和评测设计。</p>
+                    <a class="footer-link" href="https://arxiv.org/html/2408.15511v2" target="_blank">
+                        <i class="fas fa-external-link-alt"></i>
+                        打开原论文页面
+                    </a>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>
