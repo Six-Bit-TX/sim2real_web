@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新三维视觉：认知智能调研（补充版）</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --card: rgba(255, 255, 255, 0.92);
+            --line: rgba(148, 163, 184, 0.25);
+            --text: #0f172a;
+            --muted: #475569;
+            --blue: #2563eb;
+            --indigo: #4f46e5;
+            --violet: #7c3aed;
+            --emerald: #059669;
+            --amber: #d97706;
+            --shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(circle at top right, rgba(37, 99, 235, 0.10), transparent 28%),
+                radial-gradient(circle at bottom left, rgba(124, 58, 237, 0.10), transparent 30%),
+                linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+            color: var(--text);
+            font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .shell {
+            max-width: 1260px;
+            margin: 0 auto;
+            padding: 28px 24px 64px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            color: var(--blue);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .hero {
+            background:
+                radial-gradient(circle at top right, rgba(37, 99, 235, 0.16), transparent 30%),
+                radial-gradient(circle at bottom left, rgba(79, 70, 229, 0.14), transparent 40%),
+                rgba(255, 255, 255, 0.94);
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            padding: 34px;
+            margin-bottom: 28px;
+        }
+
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(37, 99, 235, 0.10);
+            color: var(--blue);
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .hero h1 {
+            margin: 18px 0 12px;
+            font-size: clamp(32px, 4.5vw, 52px);
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 18px;
+            line-height: 1.85;
+        }
+
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: #ede9fe;
+            color: #6d28d9;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .takeaway {
+            border-left: 5px solid var(--violet);
+            background: rgba(248, 250, 252, 0.95);
+            padding: 16px 18px;
+            border-radius: 16px;
+            color: #334155;
+            font-size: 17px;
+            line-height: 1.8;
+            margin-top: 14px;
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 22px;
+        }
+
+        .quick-card {
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 16px;
+        }
+
+        .quick-label {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 8px;
+        }
+
+        .quick-value {
+            font-size: 15px;
+            line-height: 1.7;
+            font-weight: 600;
+        }
+
+        .page-grid {
+            display: grid;
+            grid-template-columns: 280px minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .toc {
+            position: sticky;
+            top: 24px;
+            background: rgba(255, 255, 255, 0.90);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+            padding: 20px;
+        }
+
+        .toc h2 {
+            margin: 0 0 14px;
+            font-size: 14px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .toc a {
+            display: block;
+            text-decoration: none;
+            padding: 10px 12px;
+            border-radius: 12px;
+            color: #334155;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .toc a:hover {
+            background: #eff6ff;
+            color: var(--blue);
+        }
+
+        .toc .source-link {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .content {
+            display: grid;
+            gap: 24px;
+        }
+
+        .section-card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06);
+            padding: 28px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 0 0 18px;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .section-index {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            background: #dbeafe;
+            color: var(--blue);
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .section-card p,
+        .section-card li {
+            color: #334155;
+            line-height: 1.9;
+            font-size: 16px;
+        }
+
+        .lead {
+            font-size: 18px !important;
+            color: #1e293b !important;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .mini-card {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 18px;
+        }
+
+        .mini-card h3 {
+            margin: 0 0 10px;
+            font-size: 18px;
+        }
+
+        .paper-group {
+            display: grid;
+            gap: 16px;
+        }
+
+        .paper-card {
+            border: 1px solid var(--line);
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 20px;
+            padding: 18px;
+        }
+
+        .paper-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .paper-title {
+            margin: 0;
+            font-size: 20px;
+            line-height: 1.45;
+        }
+
+        .venue {
+            flex-shrink: 0;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .paper-meta {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .paper-card ul {
+            padding-left: 18px;
+            margin: 8px 0 0;
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .compare-card {
+            border-radius: 18px;
+            padding: 18px;
+            color: white;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+        }
+
+        .compare-card:nth-child(1) {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+        }
+
+        .compare-card:nth-child(2) {
+            background: linear-gradient(135deg, #7c3aed, #db2777);
+        }
+
+        .compare-card:nth-child(3) {
+            background: linear-gradient(135deg, #059669, #0d9488);
+        }
+
+        .compare-card h3 {
+            margin: 0 0 10px;
+            font-size: 18px;
+        }
+
+        .source-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .source-item {
+            display: block;
+            text-decoration: none;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 14px 16px;
+        }
+
+        .source-item strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .source-item span {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .closing {
+            margin-top: 24px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 24px;
+        }
+
+        .summary-bar {
+            display: inline-block;
+            background: #0f172a;
+            color: white;
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-weight: 700;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 1100px) {
+            .quick-grid,
+            .card-grid,
+            .compare-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .page-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .toc {
+                position: static;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .shell {
+                padding: 20px 14px 40px;
+            }
+
+            .hero,
+            .section-card {
+                padding: 22px;
+            }
+
+            .quick-grid,
+            .card-grid,
+            .compare-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .paper-top {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> 返回主页</a>
+
+        <section class="hero">
+            <div class="hero-kicker"><i class="fas fa-brain"></i> 认知专题 / 顶会补充调研</div>
+            <h1>新三维视觉：认知智能调研（补充版）</h1>
+            <p>
+                这一页不是把三维视觉继续做得“更会重建”，而是把三维场景进一步做成
+                <strong>可组织、可查询、可预测、可推演</strong> 的认知表征。筛选原则只有两个：
+                <strong>只选顶会</strong>，以及<strong>不和已有总结重复</strong>。
+            </p>
+            <div class="tag-row">
+                <span class="tag"><i class="fas fa-trophy"></i> Top-tier only</span>
+                <span class="tag"><i class="fas fa-ban"></i> No overlap</span>
+                <span class="tag"><i class="fas fa-project-diagram"></i> Structured cognition</span>
+                <span class="tag"><i class="fas fa-clock"></i> 4D world models</span>
+                <span class="tag"><i class="fas fa-atom"></i> Physics and counterfactuals</span>
+            </div>
+            <div class="takeaway">
+                一句话 takeaway：认知层真正关心的不是“世界长什么样”，而是“世界如何被结构化表示、未来如何演化、如果换一种动作会发生什么”。
+            </div>
+            <div class="quick-grid">
+                <div class="quick-card">
+                    <div class="quick-label">筛选范围</div>
+                    <div class="quick-value">`CVPR / ICCV / ECCV / NeurIPS / ICML / CoRL / ICRA`</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">论文数量</div>
+                    <div class="quick-value">14 篇，覆盖表征、规划、预测、物理与反事实四条主线。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">与原稿关系</div>
+                    <div class="quick-value">显式避开 `ReLaGS`、`MomaGraph`、`Concerto`、`SPA`、`WonderPlay`、`FreeGave` 等。</div>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-label">最适合汇报</div>
+                    <div class="quick-value">优先讲 `ConceptGraphs`、`3D-VisTA`、`SayPlan`、`GWM`、`3D-IntPhys`、`VRDP`。</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="page-grid">
+            <aside class="toc">
+                <h2>页面导航</h2>
+                <a href="#overview">1. 这份补充版在补什么</a>
+                <a href="#representation">2. 认知级表征</a>
+                <a href="#task">3. 认知到任务连接</a>
+                <a href="#dynamics">4. 动态与演化学习</a>
+                <a href="#physics">5. 物理与反事实认知</a>
+                <a href="#talk">6. 汇报建议</a>
+                <div class="source-link">
+                    <a href="#sources">查看原论文链接</a>
+                </div>
+            </aside>
+
+            <main class="content">
+                <section id="overview" class="section-card">
+                    <h2 class="section-title"><span class="section-index">1</span> 这份补充版在补什么</h2>
+                    <p class="lead">
+                        这份补充调研的重点，不是重复“世界模型很重要”这件事，而是把认知层拆开成几个更具体的问题：
+                        三维场景如何被结构化组织？语言和三维如何统一？未来状态如何在 3D/4D 表示上直接预测？
+                        以及模型能否从观测中恢复隐式物理属性并支持反事实推理？
+                    </p>
+                    <div class="card-grid">
+                        <article class="mini-card">
+                            <h3>问题一：从几何到结构</h3>
+                            <p>只会重建 point / mesh / radiance field 还不够，认知层更需要 object、relation、scene script 这种更适合检索与规划的中间表示。</p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>问题二：从静态到未来</h3>
+                            <p>认知层必须能回答“接下来会发生什么”，因此重点从静态 3D 扩展到 action-conditioned 的 4D dynamics 与 future prediction。</p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>问题三：从生成到推演</h3>
+                            <p>比普通生成更进一步的是：模型不仅看起来会动，还要在物理上讲得通，并能回答“如果换个动作会怎样”。</p>
+                        </article>
+                    </div>
+                    <div class="pill-row">
+                        <span class="pill"><i class="fas fa-cubes"></i> Dense geometry</span>
+                        <span class="pill"><i class="fas fa-sitemap"></i> Structured cognition</span>
+                        <span class="pill"><i class="fas fa-forward"></i> Predictive world model</span>
+                        <span class="pill"><i class="fas fa-code-branch"></i> Counterfactual reasoning</span>
+                    </div>
+                </section>
+
+                <section id="representation" class="section-card">
+                    <h2 class="section-title"><span class="section-index">2</span> 认知级表征</h2>
+                    <p class="lead">核心问题：如何把三维场景从“可重建”进一步变成“可查询、可组合、可规划”的认知表征？</p>
+                    <div class="paper-group">
+                        <article class="paper-card">
+                            <div class="paper-top">
+                                <h3 class="paper-title">ConceptGraphs: Open-Vocabulary 3D Scene Graphs for Perception and Planning</h3>
+                                <span class="venue">ICRA 2024</span>
+                            </div>
+                            <div class="paper-meta">关键词：`scene graph` / `open-vocabulary` / `planning interface`</div>
+                            <ul>
+                                <li>把开放词汇 2D foundation models 的实例级语义投到 3D，并构建 object-relation graph。</li>
+                                <li>关键价值在于让三维场景第一次能以显式图结构直接服务定位、检索和规划。</li>
+                                <li>如果要说明“认知层不是更多像素，而是更好的组织方式”，这篇很适合作为开篇。</li>
+                            </ul>
+                        </article>
+                        <article class="paper-card">
+                            <div class="paper-top">
+                                <h3 class="paper-title">SceneScript: Reconstructing Scenes With An Autoregressive Structured Language Model</h3>
+                                <span class="venue">ECCV 2024</span>
+                            </div>
+                            <div class="paper-meta">关键词：`structured scene language` / `autoregressive modeling`</div>
+                            <ul>
+                                <li>不再把场景只表示成 mesh、point cloud 或 radiance field，而是表示成可自回归生成的 structured language。</li>
+                                <li>这很像把场景表征从连续几何，提升成一种可编辑、可扩展的符号化描述。</li>
+                                <li>它尤其适合用来强调“认知”与“纯重建”的区别。</li>
+                            </ul>
+                        </article>
+                        <article class="paper-card">
+                            <div class="paper-top">
+                                <h3 class="paper-title">3D-VisTA: Pre-trained Transformer for 3D Vision and Text Alignment</h3>
+                                <span class="venue">ICCV 2023</span>
+                            </div>
+                            <div class="paper-meta">关键词：`3D-language alignment` / `grounding` / `situated reasoning`</div>
+                            <ul>
+                                <li>通过大规模 scene-text 预训练，把 3D 场景和自然语言对齐。</li>
+                                <li>支持 grounding、QA、dense caption 和 situated reasoning，说明 3D 认知层开始拥有统一的语言接口。</li>
+                                <li>如果想把认知层和大模型叙事接起来，这篇是很好的中间桥梁。</li>
+                            </ul>
+                        </article>
+                        <article class="paper-card">
+                            <div class="paper-top">
+                                <h3 class="paper-title">OpenScene: 3D Scene Understanding with Open Vocabularies</h3>
+                                <span class="venue">CVPR 2023</span>
+                            </div>
+                            <div class="paper-meta">关键词：`open-vocabulary 3D` / `CLIP space` / `affordance queries`</div>
+                            <ul>
+                                <li>把 3D point features 与 text / image 共同嵌入 CLIP 空间。</li>
+                                <li>不仅支持 object 查询，还能支持 material、affordance、activity、room type 与 physical property 等开放词汇查询。</li>
+                                <li>认知意义在于 3D 场景的语义边界不再被封闭类别表限制。</li>
+                            </ul>
+                        </article>
+                        <article class="paper-card">
+                            <div class="paper-top">
+                                <h3 class="paper-title">GROOT: Learning Generalizable Manipulation Policies with Object-Centric 3D Representations</h3>
+                                <span class="venue">CoRL 2023</span>
+                            </div>
+                            <div class="paper-meta">关键词：`object-centric state` / `generalization` / `3D manipulation`</div>
+                            <ul>
+                                <li>强调认知不应直接绑定整张图像，而是建立 object-centric 的 3D 状态。</li>
+                                <li>对背景变化、视角变化和新物体更稳健，说明“物体中心化表示”是认知层的重要归纳偏置。</li>
+                                <li>这篇很适合连接到后面的任务规划和控制。</li>
+                            </ul>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="task" class="section-card">
+                    <h2 class="section-title"><span class="section-index">3</span> 认知到任务的连接</h2>
+                    <p class="lead">核心问题：有了结构化 3D 表征之后，如何进一步支撑 instruction following、长程规划和主动搜索？</p>
+                    <div class="paper-group">
+                        <article class="paper-card">
+                            <div class="paper-top">
+                                <h3 class="paper-title">SayPlan: Grounding Large Language Models using 3D Scene Graphs for Scalable Robot Task Planning</h3>
+                                <span class="venue">CoRL 2023 Oral</span>
+                            </div>
+                            <div class="paper-meta">关键词：`LLM planning` / `3D scene subgraph` / `re-planning`</div>
+                            <ul>
+                                <li>把 LLM 的规划过程限制在 task-relevant 的 3D subgraph 上，再结合 classical path planning 和 re-planning。</li>
+                                <li>它说明 3D scene graph 是连接“语言推理”和“真实任务执行”的关键中间层。</li>
+                                <li>如果导师更关心认知怎么落到任务，这篇会很有说服力。</li>
+                            </ul>
+                        </article>
+                        <article class="paper-card">
+                            <div class="paper-top">
+                                <h3 class="paper-title">An Embodied Generalist Agent in 3D World</h3>
+                                <span class="venue">ICML 2024</span>
+                            </div>
+                            <div class="paper-meta">关键词：`3D VL/VLA` / `reasoning` / `generalist agent`</div>
+                            <ul>
+                                <li>统一做 3D captioning、QA、embodied reasoning、navigation 和 manipulation。</li>
+                                <li>最重要的点不只是任务多，而是把“看、想、做”放进同一套 3D VL/VLA 框架里。</li>
+                                <li>它能帮助你把“认知”讲成一个系统能力，而不是单篇算法。</li>
+                            </ul>
+                        </article>
+                        <article class="paper-card">
+                            <div class="paper-top">
+                                <h3 class="paper-title">WoMAP: World Models For Embodied Open-Vocabulary Object Localization</h3>
+                                <span class="venue">CoRL 2025</span>
+                            </div>
+                            <div class="paper-meta">关键词：`active search` / `latent world model` / `open-vocabulary localization`</div>
+                            <ul>
+                                <li>不只是做检测，而是用 latent world model 同时预测 dynamics 和 reward，引导机器人在部分可观环境中主动搜索目标。</li>
+                                <li>这说明认知层不再只是“理解”，还开始直接影响决策与探索策略。</li>
+                                <li>如果你想把认知讲成从表示走向决策的过渡，这篇很合适。</li>
+                            </ul>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="dynamics" class="section-card">
+                    <h2 class="section-title"><span class="section-index">4</span> 变化与演化学习</h2>
+                    <p class="lead">核心问题：三维视觉大多停留在静态场景，但认知必须进一步回答“场景接下来会怎么变”。</p>
+                    <div class="paper-group">
+                        <article class="paper-card">
+                            <div class="paper-top">
+                                <h3 class="paper-title">4D Gaussian Splatting for Real-Time Dynamic Scene Rendering</h3>
+                                <span class="venue">CVPR 2024</span>
+                            </div>
+                            <div class="paper-meta">关键词：`4D representation` / `dynamic scenes` / `real-time`</div>
+                            <ul>
+                                <li>把 dynamic scene 作为整体 4D 表示建模，而不是逐帧套用 3DGS。</li>
+                                <li>这意味着研究重点从“静态几何”转向“时间连续的场景演化”。</li>
+                                <li>虽然它偏表示层，但为后续 future prediction 提供了基础。</li>
+                            </ul>
+                        </article>
+                        <article class="paper-card">
+                            <div class="paper-top">
+                                <h3 class="paper-title">CARFF: Conditional Auto-encoded Radiance Field for 3D Scene Forecasting</h3>
+                                <span class="venue">ECCV 2024</span>
+                            </div>
+                            <div class="paper-meta">关键词：`3D forecasting` / `uncertainty` / `ego-centric future`</div>
+                            <ul>
+                                <li>从过去的 ego-centric 图像推断未来可能的 3D latent scene，并显式建模不确定性。</li>
+                                <li>相比普通视频预测，它更接近“可解释的未来场景想象”。</li>
+                                <li>如果你要讲“认知层为什么需要 3D 而不是纯视频”，这篇很直观。</li>
+                            </ul>
+                        </article>
+                        <article class="paper-card">
+                            <div class="paper-top">
+                                <h3 class="paper-title">GWM: Towards Scalable Gaussian World Models for Robotic Manipulation</h3>
+                                <span class="venue">ICCV 2025</span>
+                            </div>
+                            <div class="paper-meta">关键词：`Gaussian world model` / `action-conditioned prediction` / `robotics`</div>
+                            <ul>
+                                <li>在 Gaussian 空间中做 action-conditioned future state reconstruction，用 3D VAE 与 latent DiT 预测动作后的未来场景。</li>
+                                <li>认知意义在于未来状态预测首次直接发生在 3D 显式表示上，而不只是 RGB 像素上。</li>
+                                <li>它是“3D 认知表征”走向“神经仿真器”的代表性工作。</li>
+                            </ul>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="physics" class="section-card">
+                    <h2 class="section-title"><span class="section-index">5</span> 隐式物理参数与反事实认知</h2>
+                    <p class="lead">核心问题：仅通过视觉观测，能否恢复隐式物理属性，并进一步回答“如果施加不同动作，会发生什么”？</p>
+                    <div class="paper-group">
+                        <article class="paper-card">
+                            <div class="paper-top">
+                                <h3 class="paper-title">3D-IntPhys: Towards More Generalized 3D-grounded Visual Intuitive Physics under Challenging Scenes</h3>
+                                <span class="venue">NeurIPS 2023</span>
+                            </div>
+                            <div class="paper-meta">关键词：`intuitive physics` / `NeRF frontend` / `3D dynamics`</div>
+                            <ul>
+                                <li>用 NeRF 风格视觉前端和 3D point-based dynamics backend，从多视角 RGB 与 instance mask 中学习 3D intuitive physics。</li>
+                                <li>可处理 rigid、fluid、granular 等复杂场景，说明“物理直觉”开始真正建立在 3D 表示上。</li>
+                                <li>这篇非常适合支撑“认知不只是语义，也包括对变化规律的理解”。</li>
+                            </ul>
+                        </article>
+                        <article class="paper-card">
+                            <div class="paper-top">
+                                <h3 class="paper-title">Dynamic Visual Reasoning by Learning Differentiable Physics Models from Video and Language</h3>
+                                <span class="venue">NeurIPS 2021</span>
+                            </div>
+                            <div class="paper-meta">关键词：`differentiable physics` / `counterfactual` / `object-centric reasoning`</div>
+                            <ul>
+                                <li>把 object-centric perception、概念学习和 differentiable rigid-body simulator 联合起来。</li>
+                                <li>从视频反推出质量、恢复系数、速度等参数，并能回答 predictive 和 counterfactual questions。</li>
+                                <li>如果你要讲“反事实认知”的经典代表，这篇最好用。</li>
+                            </ul>
+                        </article>
+                        <article class="paper-card">
+                            <div class="paper-top">
+                                <h3 class="paper-title">PhysDreamer: Physics-Based Interaction with 3D Objects via Video Generation</h3>
+                                <span class="venue">ECCV 2024 Oral</span>
+                            </div>
+                            <div class="paper-meta">关键词：`material field` / `interaction synthesis` / `physics-guided generation`</div>
+                            <ul>
+                                <li>把视频生成模型中的 dynamics prior 蒸馏到 3D object 的 material field 上，再生成外力或交互作用下的响应。</li>
+                                <li>它的重要性在于把“会生成视频”推进成“受物理约束的认知预测”。</li>
+                                <li>适合用作“生成模型也可以成为认知工具”的例子。</li>
+                            </ul>
+                        </article>
+                    </div>
+                    <div class="compare-grid" style="margin-top: 18px;">
+                        <div class="compare-card">
+                            <h3>普通生成</h3>
+                            <p>更关注画面是否逼真、动作是否连贯，但不一定解释为什么这样运动。</p>
+                        </div>
+                        <div class="compare-card">
+                            <h3>认知式预测</h3>
+                            <p>不仅要预测未来，还要让未来演化受结构、物理属性与因果关系约束。</p>
+                        </div>
+                        <div class="compare-card">
+                            <h3>反事实推演</h3>
+                            <p>进一步回答“如果换一个动作、换一个初始条件，结果会不会不一样”。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="talk" class="section-card">
+                    <h2 class="section-title"><span class="section-index">6</span> 汇报建议</h2>
+                    <p class="lead">如果时间只有 10-12 分钟，建议主讲 6 篇，并把逻辑收成一条非常清晰的主线。</p>
+                    <div class="card-grid">
+                        <article class="mini-card">
+                            <h3>建议主讲论文</h3>
+                            <p>`ConceptGraphs`、`3D-VisTA`、`SayPlan`、`GWM`、`3D-IntPhys`、`Dynamic Visual Reasoning`。</p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>推荐讲法</h3>
+                            <p>先讲认知不是更强的重建，而是结构化表示；再讲从静态 3D 走到动态 4D；最后讲物理一致性和反事实推理。</p>
+                        </article>
+                        <article class="mini-card">
+                            <h3>和组内基础衔接</h3>
+                            <p>把落点放在“空间感知如何上升为可组织、可预测、可推演的认知表征”，这样最自然也最稳。</p>
+                        </article>
+                    </div>
+                    <div class="closing">
+                        <div class="summary-bar">
+                            结构化三维表示 → 任务可用的认知中间层 → 4D future prediction → 物理与反事实推演
+                        </div>
+                    </div>
+                </section>
+
+                <section id="sources" class="section-card">
+                    <h2 class="section-title"><span class="section-index">7</span> 原论文链接</h2>
+                    <div class="source-list">
+                        <a class="source-item" href="https://concept-graphs.github.io/">
+                            <strong>ConceptGraphs</strong>
+                            <span>https://concept-graphs.github.io/</span>
+                        </a>
+                        <a class="source-item" href="https://eccv.ecva.net/virtual/2024/poster/200">
+                            <strong>SceneScript</strong>
+                            <span>https://eccv.ecva.net/virtual/2024/poster/200</span>
+                        </a>
+                        <a class="source-item" href="https://3d-vista.github.io/">
+                            <strong>3D-VisTA</strong>
+                            <span>https://3d-vista.github.io/</span>
+                        </a>
+                        <a class="source-item" href="https://openaccess.thecvf.com/content/CVPR2023/html/Peng_OpenScene_3D_Scene_Understanding_With_Open_Vocabularies_CVPR_2023_paper.html">
+                            <strong>OpenScene</strong>
+                            <span>CVPR 2023 Open Access</span>
+                        </a>
+                        <a class="source-item" href="https://proceedings.mlr.press/v229/zhu23b.html">
+                            <strong>GROOT</strong>
+                            <span>PMLR CoRL 2023</span>
+                        </a>
+                        <a class="source-item" href="https://sayplan.github.io/">
+                            <strong>SayPlan</strong>
+                            <span>https://sayplan.github.io/</span>
+                        </a>
+                        <a class="source-item" href="https://proceedings.mlr.press/v235/huang24ae.html">
+                            <strong>An Embodied Generalist Agent in 3D World</strong>
+                            <span>PMLR ICML 2024</span>
+                        </a>
+                        <a class="source-item" href="https://proceedings.mlr.press/v305/yin25b.html">
+                            <strong>WoMAP</strong>
+                            <span>PMLR CoRL 2025</span>
+                        </a>
+                        <a class="source-item" href="https://openaccess.thecvf.com/content/CVPR2024/html/Wu_4D_Gaussian_Splatting_for_Real-Time_Dynamic_Scene_Rendering_CVPR_2024_paper.html">
+                            <strong>4D Gaussian Splatting</strong>
+                            <span>CVPR 2024 Open Access</span>
+                        </a>
+                        <a class="source-item" href="https://eccv.ecva.net/virtual/2024/poster/249">
+                            <strong>CARFF</strong>
+                            <span>ECCV 2024 Poster Page</span>
+                        </a>
+                        <a class="source-item" href="https://openaccess.thecvf.com/content/ICCV2025/html/Lu_GWM_Towards_Scalable_Gaussian_World_Models_for_Robotic_Manipulation_ICCV_2025_paper.html">
+                            <strong>GWM</strong>
+                            <span>ICCV 2025 Open Access</span>
+                        </a>
+                        <a class="source-item" href="https://papers.nips.cc/paper_files/paper/2023/hash/164687cb815daae754d33364716e65e6-Abstract-Conference.html">
+                            <strong>3D-IntPhys</strong>
+                            <span>NeurIPS 2023 Abstract</span>
+                        </a>
+                        <a class="source-item" href="https://proceedings.neurips.cc/paper/2021/hash/07845cd9aefa6cde3f8926d25138a3a2-Abstract.html">
+                            <strong>Dynamic Visual Reasoning</strong>
+                            <span>NeurIPS 2021 Proceedings</span>
+                        </a>
+                        <a class="source-item" href="https://physdreamer.github.io/">
+                            <strong>PhysDreamer</strong>
+                            <span>https://physdreamer.github.io/</span>
+                        </a>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>
